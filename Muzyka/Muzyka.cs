@@ -13,8 +13,8 @@ public sealed class Muzyka : IWidget
 {
     [DllImport("user32.dll")] static extern void keybd_event(byte key, byte scan, uint flags, nuint extra);
     static void Press(byte key) { keybd_event(key, 0, 0, 0); keybd_event(key, 0, 2, 0); }
-    public string Name => "Odtwarzacz";
-    public Field[] Fields => [new("aimp", "Pokaż tytuł z AIMP", "True")];
+    public string Name => UiText.Get("Odtwarzacz");
+    public Field[] Fields => [new("aimp", UiText.Get("Pokaż tytuł z AIMP"), "True")];
     readonly TextBlock title = new() { Width = 190, TextWrapping = TextWrapping.NoWrap, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
     public FrameworkElement Create(Context c)
     {

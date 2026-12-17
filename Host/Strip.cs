@@ -38,7 +38,7 @@ sealed partial class Strip : IDisposable
         View.Children.Add(scroll);
         if (!sample) EnableSorting(vertical);
         settings = Btn("☰", () => Program.Edit(l)); settings.FontSize = 19; settings.Margin = new Thickness(2, 0, 2, 0);
-        settings.ToolTip = "Ustawienia"; Row.Children.Add(settings);
+        settings.ToolTip = UiText.Get("Ustawienia"); Row.Children.Add(settings);
         Update(layout);
         View.Children.Add(TagView);
 
@@ -122,11 +122,11 @@ sealed partial class Strip : IDisposable
             var section = new StackPanel { Orientation = Row.Orientation, VerticalAlignment = VerticalAlignment.Center };
             if (id == "Miejsca")
             {
-                var name = string.IsNullOrWhiteSpace(l.PlacesName) ? "Miejsca" : l.PlacesName;
+                var name = string.IsNullOrWhiteSpace(l.PlacesName) || l.PlacesName == "Miejsca" ? UiText.Get("Miejsca") : l.PlacesName;
                 var places = Shortcut(l.PlacesLabel ? name + "  ▾" : name, "", true, l.PlacesIcon, l.PlacesLabel);
                 ApplyTypeface(places,l.PlacesFont);
                 var actions = Menu();
-                Add(actions, "Edytuj „Miejsca”…", () => Program.Edit(l, 4, -2));
+                Add(actions, UiText.Get("Edytuj „Miejsca”…"), () => Program.Edit(l, 4, -2));
                 places.ContextMenu = actions;
                 places.Click += (_, _) => Show(places, Places()); section.Children.Add(places);
             }
@@ -151,9 +151,9 @@ sealed partial class Strip : IDisposable
                         var m = Menu();
                         string label = id switch
                         {
-                            "Zegar" => "Ustawienia zegara…",
-                            "Dyski" => "Ustawienia dysków…",
-                            _ => "Ustawienia · " + plugin.Name
+                            "Zegar" => UiText.Get("Ustawienia zegara…"),
+                            "Dyski" => UiText.Get("Ustawienia dysków…"),
+                            _ => UiText.Get("Ustawienia · ") + plugin.Name
                         };
                         Add(m, label, () => Program.Edit(l, Editor.ModuleSection(id)));
                         element.ContextMenu = m;
@@ -230,9 +230,9 @@ sealed partial class Strip : IDisposable
         ApplyTypeface(btn,group.Typeface);
         btn.Click += (_, _) => Show(btn, Group(group));
         var m = Menu();
-        Add(m, "Edytuj grupę…", () => Program.Edit(l, 4, b.Groups.IndexOf(group)));
-        Add(m,"Odepnij menu na pulpit",()=>FloatMenu(group));
-        Add(m, group.ShowName ? "Ukryj nazwę" : "Pokaż nazwę", () =>
+        Add(m, UiText.Get("Edytuj grupę…"), () => Program.Edit(l, 4, b.Groups.IndexOf(group)));
+        Add(m,UiText.Get("Odepnij menu na pulpit"),()=>FloatMenu(group));
+        Add(m, group.ShowName ? UiText.Get("Ukryj nazwę") : UiText.Get("Pokaż nazwę"), () =>
         {
             if(!Access.Check())return;
             b.Groups[b.Groups.IndexOf(group)] = group with { ShowName = !group.ShowName }; Program.SaveLater();
@@ -244,13 +244,13 @@ sealed partial class Strip : IDisposable
     Button PinButton(FolderLink link)
     {
         bool dir = Directory.Exists(link.Path);
-        if(link.Divider)return new Button{Content=new Border{Background=Paint(Ink(l)),Width=l.Edge%2==0?64:1,Height=l.Edge%2==0?1:32},Padding=new Thickness(4),ToolTip="Separator"};
+        if(link.Divider)return new Button{Content=new Border{Background=Paint(Ink(l)),Width=l.Edge%2==0?64:1,Height=l.Edge%2==0?1:32},Padding=new Thickness(4),ToolTip=UiText.Get("Separator")};
         var btn = Shortcut(link.Name, link.Path, dir, link.IconPng, b.ShowLabels && !link.IconOnly);
         Dress(btn,link.Size,link.Background,link.Ink,link.Font,link.States);
         ApplyTypeface(btn,link.Typeface);
         btn.Click += (_, _) => { if (link.Browse && dir) Show(btn, Folder(link.Path)); else Open(link.Path, link.Arguments); };
         
-        var actions = Menu(); Add(actions, "Ustawienia skrótów…", () => Program.Edit(l, 4));
+        var actions = Menu(); Add(actions, UiText.Get("Ustawienia skrótów…"), () => Program.Edit(l, 4));
         FileActions(actions,link,b.Pins,null);
         btn.ContextMenu = actions;
         return btn;
@@ -392,12 +392,12 @@ sealed partial class Strip : IDisposable
     }
     ContextMenu MainMenu()
     {
-        var m = Menu(); Add(m, "Ustawienia…", () => Program.Edit(l)); Add(m, "Skróty i grupy…", () => Program.Edit(l, 4));
-        Add(m, "Wtyczki…", () => Program.Edit(l, 3)); m.Items.Add(new Separator()); Add(m, "Zamknij pasek", Program.Quit); return m;
+        var m = Menu(); Add(m, UiText.Get("Ustawienia…"), () => Program.Edit(l)); Add(m, UiText.Get("Skróty i grupy…"), () => Program.Edit(l, 4));
+        Add(m, UiText.Get("Wtyczki…"), () => Program.Edit(l, 3)); m.Items.Add(new Separator()); Add(m, UiText.Get("Zamknij pasek"), Program.Quit); return m;
     }
     ContextMenu Places()
     {
-        var m = Menu(l.PlacesName); Add(m, "Ten komputer", () => Open("shell:MyComputerFolder"));
+        var m = Menu(l.PlacesName == "Miejsca" ? UiText.Get("Miejsca") : l.PlacesName); Add(m, UiText.Get("Ten komputer"), () => Open("shell:MyComputerFolder"));
         foreach (var f in new[] { Environment.SpecialFolder.DesktopDirectory, Environment.SpecialFolder.MyDocuments, Environment.SpecialFolder.MyMusic, Environment.SpecialFolder.MyPictures })
         {
             string path = Environment.GetFolderPath(f); if (path.Length > 0) Append(m, Link(path));
@@ -408,7 +408,7 @@ sealed partial class Strip : IDisposable
     {
         var m = Menu(g.Name); Entries(m,g.Folders,g);
         if (m.Items.Count > 0) return m;
-        Add(m, "Edytuj grupę…", () => Program.Edit(l, 4, b.Groups.IndexOf(g))); return m;
+        Add(m, UiText.Get("Edytuj grupę…"), () => Program.Edit(l, 4, b.Groups.IndexOf(g))); return m;
     }
     ContextMenu Folder(string path) { var m = Menu(Path.GetFileName(path)); Populate(m, path); return m; }
     void Append(ItemsControl m, FolderLink link, bool imported = false, List<FolderLink>? source=null, Action? save=null)
@@ -432,7 +432,7 @@ sealed partial class Strip : IDisposable
                     var children=ReadBranch();
                     var persist=TlbImport.Localize(source,link,children,save);
                     foreach(var child in children)Append(i,child,true,children,persist);
-                    if(children.Count==0)Add(i,"(puste podmenu)",()=>{}).IsEnabled=false;
+                    if(children.Count==0)Add(i,UiText.Get("(puste podmenu)"),()=>{}).IsEnabled=false;
                 }
                 catch(Exception ex){Add(i,ex.Message,()=>{}).IsEnabled=false;}
             }
@@ -440,18 +440,18 @@ sealed partial class Strip : IDisposable
     }
     void Populate(ItemsControl m, string path, int page = 0, bool imported = false)
     {
-        if (!imported) { Add(m, "Otwórz w Eksploratorze", () => Open(path)); m.Items.Add(new Separator()); }
+        if (!imported) { Add(m, UiText.Get("Otwórz w Eksploratorze"), () => Open(path)); m.Items.Add(new Separator()); }
         try
         {
             var items = imported ? TlbImport.Read(path).Skip(page * 40).Take(41).ToArray()
                 : Directory.EnumerateFileSystemEntries(path).Skip(page * 40).Take(41).Select(Link).ToArray();
-            if (items.Length == 0) Add(m, "(pusty folder)", () => { }).IsEnabled = false;
+            if (items.Length == 0) Add(m, UiText.Get("(pusty folder)"), () => { }).IsEnabled = false;
             IEnumerable<FolderLink> entries = items.Take(40);
             if (!imported) entries = entries.OrderByDescending(x => x.Browse).ThenBy(x => x.Name);
             foreach (var entry in entries) Append(m, entry, imported);
             if (items.Length > 40)
             {
-                var more = Add(m, "Dalej…", () => { }); StyleSubmenu(more, "Dalej"); more.Items.Add("…");
+                var more = Add(m, UiText.Get("Dalej…"), () => { }); StyleSubmenu(more, UiText.Get("Dalej")); more.Items.Add("…");
                 more.SubmenuOpened += (_, e) => { if (e.OriginalSource == more) { more.Items.Clear(); Populate(more, path, page + 1, imported); } };
             }
         }

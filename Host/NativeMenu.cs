@@ -52,7 +52,7 @@ static class NativeMenu
                 try{shell.InvokeCommand(ref info);}
                 catch(COMException error) when((uint)error.HResult is 0x80270000u or 0x800704C7u)
                 {
-                    Program.Notify("Windows anulował operację. Aby usunąć tylko wpis paska, wybierz „Odepnij skrót”.");
+                    Program.Notify(UiText.Get("Windows anulował operację. Aby usunąć tylko wpis paska, wybierz „Odepnij skrót”."));
                 }
             }
         }

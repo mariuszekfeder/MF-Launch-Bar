@@ -11,8 +11,8 @@ using System.Diagnostics;
 
 public sealed class Siec : IWidget
 {
-    public string Name => "Sieć";
-    public Field[] Fields => [new("adapter", "Nazwa karty (puste = wszystkie)"), new("bits", "W megabitach/s", "False")];
+    public string Name => UiText.Get("Sieć");
+    public Field[] Fields => [new("adapter", UiText.Get("Nazwa karty (puste = wszystkie)")), new("bits", UiText.Get("W megabitach/s"), "False")];
     TextBlock text = new() { MinWidth = 126, Margin = new Thickness(8, 0, 8, 0) };
     Options o = null!;
     long down, up, time;
@@ -29,7 +29,7 @@ public sealed class Siec : IWidget
         }
         long now = Environment.TickCount64;
         double k = (o.Flag("bits") ? 8d : 1d) / 1000 / Math.Max(1, now - time);
-        text.Text = time == 0 ? "Sieć  …" : $"↓ {Math.Max(0, d - down) * k:0.00}   ↑ {Math.Max(0, u - up) * k:0.00} " + (o.Flag("bits") ? "Mb/s" : "MB/s");
+        text.Text = time == 0 ? UiText.Get("Sieć  …") : $"↓ {Math.Max(0, d - down) * k:0.00}   ↑ {Math.Max(0, u - up) * k:0.00} " + (o.Flag("bits") ? "Mb/s" : "MB/s");
         time = now; down = d; up = u;
     }
 }

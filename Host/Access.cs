@@ -8,15 +8,15 @@ static class Access
     {
         if(!Locked)return true;
         bool ok=false;
-        var dialog=new Window { Title="Odblokuj ustawienia MF Launch Bar",Width=375,SizeToContent=SizeToContent.Height,WindowStartupLocation=WindowStartupLocation.CenterScreen,Topmost=true };
+        var dialog=new Window { Title=UiText.Get("Odblokuj ustawienia MF Launch Bar"),Width=375,SizeToContent=SizeToContent.Height,WindowStartupLocation=WindowStartupLocation.CenterScreen,Topmost=true };
         var body=new StackPanel{Margin=new Thickness(20)};
         var box=new PasswordBox{Padding=new Thickness(6),Margin=new Thickness(0,8,0,12)};
-        var prompt=new TextBlock{Text="Hasło ustawień"};
-        var submit=Btn("Odblokuj",()=>{
+        var prompt=new TextBlock{Text=UiText.Get("Hasło ustawień")};
+        var submit=Btn(UiText.Get("Odblokuj"),()=>{
             var data=File.ReadAllBytes(FileName);
             if(data.Length==48 && CryptographicOperations.FixedTimeEquals(data.AsSpan(16),Hash(box.Password,data[..16])))
             {ok=true;dialog.Close();}
-            else prompt.Text="Nieprawidłowe hasło";
+            else prompt.Text=UiText.Get("Nieprawidłowe hasło");
         });
         submit.IsDefault=true;
         body.Children.Add(prompt); body.Children.Add(box); body.Children.Add(submit);
@@ -36,14 +36,14 @@ public partial class Editor
     string? newPassword;
     void LockPage()
     {
-        TitleRow("Ochrona ustawień");
-        Hint("Lokalna blokada edycji. Nie zabezpiecza plików profilu przed osobą z dostępem do folderu programu.");
+        TitleRow(UiText.Get("Ochrona ustawień"));
+        Hint(UiText.Get("Lokalna blokada edycji. Nie zabezpiecza plików profilu przed osobą z dostępem do folderu programu."));
         var first=new PasswordBox();
         var again=new PasswordBox();
-        Row("Nowe hasło",first); Row("Powtórz hasło",again);
-        Actions(Btn("Ustaw hasło",()=>{
-            if(first.Password.Length<6 || first.Password!=again.Password)throw new IOException("Podaj dwa razy to samo hasło (minimum 6 znaków).");
-            newPassword=first.Password; first.Clear();again.Clear(); Status.Text="Zapisz zmiany, aby ustawić hasło";
-        }),Btn("Wyłącz blokadę",()=>{newPassword="";Status.Text="Zapisz zmiany, aby wyłączyć blokadę";}));
+        Row(UiText.Get("Nowe hasło"),first); Row(UiText.Get("Powtórz hasło"),again);
+        Actions(Btn(UiText.Get("Ustaw hasło"),()=>{
+            if(first.Password.Length<6 || first.Password!=again.Password)throw new IOException(UiText.Get("Podaj dwa razy to samo hasło (minimum 6 znaków)."));
+            newPassword=first.Password; first.Clear();again.Clear(); Status.Text=UiText.Get("Zapisz zmiany, aby ustawić hasło");
+        }),Btn(UiText.Get("Wyłącz blokadę"),()=>{newPassword="";Status.Text=UiText.Get("Zapisz zmiany, aby wyłączyć blokadę");}));
     }
 }

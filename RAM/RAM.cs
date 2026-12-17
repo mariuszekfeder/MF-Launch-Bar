@@ -11,8 +11,8 @@ using System.Diagnostics;
 
 public sealed class RAM : IWidget
 {
-    public string Name => "Pamięć RAM";
-    public Field[] Fields => [new("pct", "Pokaż procent", "True")];
+    public string Name => UiText.Get("Pamięć RAM");
+    public Field[] Fields => [new("pct", UiText.Get("Pokaż procent"), "True")];
     [DllImport("kernel32.dll")] static extern bool GlobalMemoryStatusEx([In, Out] uint[] memory);
     TextBlock text = new() { Margin = new Thickness(8, 0, 8, 0) };
     bool percent;

@@ -38,6 +38,33 @@ static class Tests
         string report = Path.Combine(output, "test.txt");
         void Check(bool ok, string msg) { if (!ok) throw new Exception(msg); File.AppendAllText(report, msg + " OK\n"); }
         File.WriteAllText(report, "");
+        var languageProfile = Profile.Parse("""{"Bars":[{"Name":"Mój pasek"}]}""");
+        Check(languageProfile.InterfaceLanguage == null && languageProfile.Bars[0].Name == "Mój pasek",
+            "Profil 2.3 zachowuje nazwę i wybiera język systemu");
+        languageProfile.InterfaceLanguage = "en";
+        Check(Profile.Clone(languageProfile).InterfaceLanguage == "en", "Zapis wyboru języka");
+        try
+        {
+            UiText.Configure("en");
+            using var english = new Strip(languageProfile.Bars[0], true);
+            var englishEditor = new Editor(languageProfile, 0, 8);
+            Check(englishEditor.Title == "MF Launch Bar · Settings" && englishEditor.Heading.Text == "General",
+                "Angielski tytuł i nawigacja ustawień");
+            Check(englishEditor.Body.Children.OfType<DockPanel>().Any(line =>
+                line.Children.OfType<TextBlock>().Any(label => label.Text == "Language") &&
+                line.Children.OfType<ComboBox>().Any(combo => Equals(combo.SelectedItem, "English"))),
+                "Angielski przełącznik języka");
+            Check(Program.Plugin("Dyski").Name == "Drives" && languageProfile.Bars[0].Name == "Mój pasek",
+                "Angielska wtyczka i zachowana nazwa użytkownika");
+            Check(UiText.Format("Zapisano ZIP · skróty: {result.count}", "Zapisano ZIP · skróty: {0}", 2)
+                == "ZIP saved · shortcuts: 2", "Angielski komunikat z liczbą");
+            englishEditor.Close();
+        }
+        finally { UiText.Configure("pl"); }
+        var polishEditor = new Editor(languageProfile, 0, 8);
+        Check(polishEditor.Heading.Text == "Ogólne" && polishEditor.Title == "MF Launch Bar · Ustawienia",
+            "Polskie ustawienia");
+        polishEditor.Close();
         Check(Program.Types.Count >= 13 && Program.Types.ContainsKey("NetSpeedTray"), "Wtyczki");
         using(var icon=Program.TrayIcon())
         using(var embedded=System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!))

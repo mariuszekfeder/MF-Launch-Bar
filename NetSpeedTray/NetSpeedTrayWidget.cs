@@ -10,8 +10,8 @@ using System.Windows.Threading;
 
 public sealed class NetSpeedTrayWidget : IWidget
 {
-    public string Name => "NetSpeedTray · oryginalny panel";
-    public Field[] Fields => [new("cuts","Podział panelu bocznego (%)","29,59,80")];
+    public string Name => UiText.Get("NetSpeedTray · oryginalny panel");
+    public Field[] Fields => [new("cuts",UiText.Get("Podział panelu bocznego (%)"),"29,59,80")];
     public int Seconds => 1;
     readonly Grid view = new() { VerticalAlignment = VerticalAlignment.Center, Background = Brushes.Transparent };
     readonly TextBlock status = new() { Text = "NetSpeedTray", Margin = new Thickness(8,0,8,0), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
@@ -90,7 +90,7 @@ public sealed class NetSpeedTrayWidget : IWidget
         }
         else view.Children.Add(status);
         var grip = new TextBlock { Text="⠿", Width=16, HorizontalAlignment=HorizontalAlignment.Left,
-            VerticalAlignment=VerticalAlignment.Center, Opacity=.65, ToolTip="Przeciągnij, aby przesunąć NetSpeedTray" };
+            VerticalAlignment=VerticalAlignment.Center, Opacity=.65, ToolTip=UiText.Get("Przeciągnij, aby przesunąć NetSpeedTray") };
         view.Children.Add(grip);
         if (!preview && owner != null)
         {
@@ -179,8 +179,8 @@ public sealed class NetSpeedTrayWidget : IWidget
         var r=new int[4];
         if(window==0 || !GetWindowRect(window,r) || !IsWindowVisible(window) || IsIconic(window))
         {
-            Release(); if(toggle!=null){toggle.Content="NST · offline";toggle.ToolTip="Uruchom NetSpeedTray";return;}
-            status.Text="NST · uruchom NetSpeedTray";
+            Release(); if(toggle!=null){toggle.Content="NST · offline";toggle.ToolTip=UiText.Get("Uruchom NetSpeedTray");return;}
+            status.Text=UiText.Get("NST · uruchom NetSpeedTray");
             status.Visibility=Visibility.Visible;
             view.Width=view.Height=double.NaN;
             return;
@@ -208,7 +208,7 @@ public sealed class NetSpeedTrayWidget : IWidget
             toggle.Height=double.NaN;
             toggle.Width=double.NaN;
             toggle.Content=expanded ? "NST  −" : "NST  +";
-            toggle.ToolTip=expanded && side==0 ? "Zwiń do kolumny" : expanded ? "Przywróć panel na pasek zadań" : "Pokaż wykresy obok paska";
+            toggle.ToolTip=expanded && side==0 ? UiText.Get("Zwiń do kolumny") : expanded ? UiText.Get("Przywróć panel na pasek zadań") : UiText.Get("Pokaż wykresy obok paska");
             if(!expanded){Restore();return;}
         }
         else
@@ -244,7 +244,7 @@ public sealed class NetSpeedTrayWidget : IWidget
             nextMove=Environment.TickCount64+180;
             if(!SetWindowPos(window,0,x,y,0,0,KeepSize|NoActivate|AsyncPosition))
             {
-                status.Text="NST · brak dostępu do okna";
+                status.Text=UiText.Get("NST · brak dostępu do okna");
                 status.Visibility=Visibility.Visible;
                 return;
             }
@@ -297,7 +297,7 @@ public sealed class NetSpeedTrayWidget : IWidget
         toggle.Height=height*n/scale;
         toggle.Margin=default;
         toggle.Content="";
-        toggle.ToolTip="Kliknij, aby otworzyć oryginalny panel NST";
+        toggle.ToolTip=UiText.Get("Kliknij, aby otworzyć oryginalny panel NST");
         if(!view.IsArrangeValid || view.ActualHeight<toggle.Height-1) return true;
         var origin=toggle.PointToScreen(new Point());
         int top=(int)Math.Round(origin.Y)-bounds[1];

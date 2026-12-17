@@ -11,9 +11,9 @@ using System.Diagnostics;
 
 public sealed class Grupy : IWidget
 {
-    public string Name => "Foldery i grupy";
+    public string Name => UiText.Get("Foldery i grupy");
     public int Seconds => 60;
-    public Field[] Fields => [new("arrow", "Strzałka przy podpisie", "True")];
+    public Field[] Fields => [new("arrow", UiText.Get("Strzałka przy podpisie"), "True")];
     public FrameworkElement Create(Context c)
     {
         var host = c.Launcher!;

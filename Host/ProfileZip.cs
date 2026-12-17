@@ -9,10 +9,10 @@ internal static class ProfileZip
     {
         if(relative.Contains('\\') || relative.Split('/').Any(s=>s.Length==0 || s.EndsWith('.') || s.EndsWith(' ') ||
             s.IndexOfAny(Path.GetInvalidFileNameChars())>=0))
-            throw new InvalidDataException("Nieprawidłowa ścieżka w archiwum.");
+            throw new InvalidDataException(UiText.Get("Nieprawidłowa ścieżka w archiwum."));
         var file=Path.GetFullPath(Path.Combine(root,relative));
         if(!file.StartsWith(root+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException("Ścieżka poza katalogiem profilu.");
+            throw new InvalidDataException(UiText.Get("Ścieżka poza katalogiem profilu."));
         return file;
     }
     public static (int count,int missing) Save(Profile profile,string destination)
@@ -29,7 +29,7 @@ internal static class ProfileZip
                 void Add(string source,string name)
                 {
                     total+=new FileInfo(source).Length;
-                    if(total>Limit) throw new IOException("Za dużo danych w archiwum.");
+                    if(total>Limit) throw new IOException(UiText.Get("Za dużo danych w archiwum."));
                     zip.CreateEntryFromFile(source,name);
                     if(Shortcut(source)) count++;
                 }
@@ -84,7 +84,7 @@ internal static class ProfileZip
     static void Validate(ZipArchive zip)
     {
         if(zip.Entries.Count>10000 || zip.Entries.Sum(e=>e.Length)>Limit || zip.GetEntry("paski.json")==null)
-            throw new InvalidDataException("Brak profilu lub przekroczony limit ZIP (256 MB, 10 000 wpisów).");
+            throw new InvalidDataException(UiText.Get("Brak profilu lub przekroczony limit ZIP (256 MB, 10 000 wpisów)."));
     }
     public static Profile Read(string source)
     {
@@ -101,13 +101,13 @@ internal static class ProfileZip
                     entry.Name.Equals("tlbdata.xml",StringComparison.OrdinalIgnoreCase))) ||
                 ((name.StartsWith("Ikony/") || name.StartsWith("Skórki/")) &&
                     Path.GetExtension(name).ToLowerInvariant() is ".pds" or ".png" or ".zip" or ".ico" or ".jpg" or ".jpeg" or ".bmp");
-            if(!valid || !paths.Add(path)) throw new InvalidDataException("Nieobsługiwany lub powtórzony wpis w ZIP.");
+            if(!valid || !paths.Add(path)) throw new InvalidDataException(UiText.Get("Nieobsługiwany lub powtórzony wpis w ZIP."));
         }
         FolderLink Resolve(FolderLink link)
         {
             if(!link.Path.StartsWith(Links,StringComparison.Ordinal)) return link;
             string path=SafePath(root,link.Path);
-            if(!paths.Contains(path)) throw new InvalidDataException("W ZIP brakuje skrótu.");
+            if(!paths.Contains(path)) throw new InvalidDataException(UiText.Get("W ZIP brakuje skrótu."));
             return link with { Path=path };
         }
         using var reader=new StreamReader(zip.GetEntry("paski.json")!.Open());

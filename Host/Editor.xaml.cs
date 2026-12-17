@@ -7,11 +7,16 @@ public partial class Editor : Window
     Settings b => l.Bar;
     Strip? sample;
     readonly DispatcherTimer delay = new() { Interval = TimeSpan.FromMilliseconds(240) };
-    readonly string[] pages = ["Wygląd", "Paski i położenie", "Skórki", "Wtyczki", "Skróty i grupy", "Zegar", "Dyski", "Profile i kopie zapasowe", "Ogólne"];
+    readonly string[] pages = [UiText.Get("Wygląd"), UiText.Get("Paski i położenie"), UiText.Get("Skórki"), UiText.Get("Wtyczki"), UiText.Get("Skróty i grupy"), UiText.Get("Zegar"), UiText.Get("Dyski"), UiText.Get("Profile i kopie zapasowe"), UiText.Get("Ogólne")];
     public Editor(Profile profile, int current, int section, int selection = -1)
     {
         group = selection;
         InitializeComponent();
+        Title = UiText.Get(Title);
+        VersionLabel.Text = UiText.Get(VersionLabel.Text);
+        ExitApp.Content = UiText.Get((string)ExitApp.Content);
+        Cancel.Content = UiText.Get((string)Cancel.Content);
+        Apply.Content = UiText.Get((string)Apply.Content);
         draft = profile; index = current;
         Height = Math.Min(Height, SystemParameters.WorkArea.Height - 20);
         for (int i = 0; i < pages.Length; i++)
@@ -34,7 +39,7 @@ public partial class Editor : Window
     void Changed()
     {
         saveBranch?.Invoke();
-        Status.Text = "Podgląd  ·  zmiany niezapisane"; delay.Stop(); delay.Start();
+        Status.Text = UiText.Get("Podgląd  ·  zmiany niezapisane"); delay.Stop(); delay.Start();
     }
     void Preview()
     {
@@ -58,16 +63,20 @@ public partial class Editor : Window
             case 6: Disks(); break;
             case 7: Profiles(); break;
             case 8:
-                TitleRow("O programie · MF Launch Bar 2.3");
-                Hint("Przygotowali Mariusz MF i ChatGPT (Astra 6.3) · Codex");
+                Choose(UiText.Get("Język"), [UiText.Get("Język systemu"), "Polski", "English"],
+                    draft.InterfaceLanguage switch { "pl" => 1, "en" => 2, _ => 0 },
+                    choice => draft.InterfaceLanguage = choice == 1 ? "pl" : choice == 2 ? "en" : null);
+                Hint(UiText.Get("Zapisz ustawienia i uruchom ponownie MF Launch Bar, aby zmienić język."));
+                TitleRow(UiText.Get("O programie · MF Launch Bar 2.4"));
+                Hint(UiText.Get("Przygotowali Mariusz MF i ChatGPT (Astra 6.3) · Codex"));
                 Integrations(); LockPage();
-                TitleRow("Obsługa");
-                Toggle("Ctrl + Alt + P otwiera ustawienia", draft.Hotkey, v => draft.Hotkey = v);
-                Toggle("Podpowiedzi przy skrótach", l.Tips, v => l.Tips = v);
-                Hint("Kliknij ☰ lub ikonę w zasobniku, aby otworzyć to okno. Przeciągnij plik na pasek, aby go przypiąć. Przeciągaj ikony i moduły, aby zmienić ich kolejność.");
-                TitleRow("Tryb przenośny");
+                TitleRow(UiText.Get("Obsługa"));
+                Toggle(UiText.Get("Ctrl + Alt + P otwiera ustawienia"), draft.Hotkey, v => draft.Hotkey = v);
+                Toggle(UiText.Get("Podpowiedzi przy skrótach"), l.Tips, v => l.Tips = v);
+                Hint(UiText.Get("Kliknij ☰ lub ikonę w zasobniku, aby otworzyć to okno. Przeciągnij plik na pasek, aby go przypiąć. Przeciągaj ikony i moduły, aby zmienić ich kolejność."));
+                TitleRow(UiText.Get("Tryb przenośny"));
                 Hint(Program.Home);
-                Actions(Btn("Katalog programu", () => Open(Program.Home)), Btn("Dziennik błędów", () => Open(Path.Combine(Program.Home, "Logi"))));
+                Actions(Btn(UiText.Get("Katalog programu"), () => Open(Program.Home)), Btn(UiText.Get("Dziennik błędów"), () => Open(Path.Combine(Program.Home, "Logi"))));
                 break;
         }
         Scroll.ScrollToVerticalOffset(y); Preview();
@@ -122,12 +131,12 @@ public partial class Editor : Window
     }
     void Appearance()
     {
-        TitleRow("Paleta kolorów");
+        TitleRow(UiText.Get("Paleta kolorów"));
         int target = 0;
         var targets = new WrapPanel();
         Body.Children.Add(targets);
-        var skin = new CheckBox { Content = "Użyj obrazu skórki zamiast koloru tła", IsChecked = b.SkinBar, Margin = new Thickness(0, 2, 0, 6) };
-        var glass = new CheckBox { Content = "Szklany gradient i obrys", IsChecked = l.Glass, Margin = new Thickness(0, 6, 0, 6) };
+        var skin = new CheckBox { Content = UiText.Get("Użyj obrazu skórki zamiast koloru tła"), IsChecked = b.SkinBar, Margin = new Thickness(0, 2, 0, 6) };
+        var glass = new CheckBox { Content = UiText.Get("Szklany gradient i obrys"), IsChecked = l.Glass, Margin = new Thickness(0, 6, 0, 6) };
         int Current(int id) => id switch { 0 => l.Background ?? Surfaces[Math.Clamp(b.Theme, 0, 4)], 1 => Ink(l), _ => b.Accent };
         var swatches = new Border[3];
         var palette = new Palette(Current(0), rgb =>
@@ -147,8 +156,8 @@ public partial class Editor : Window
         {
             var line = new StackPanel { Orientation = Orientation.Horizontal };
             swatches[i] = new Border { Width = 21, Height = 19, CornerRadius = new CornerRadius(4), Background = Paint(Current(i)), BorderBrush = Paint(0xB6C7CC), BorderThickness = new Thickness(1), Margin = new Thickness(0, 0, 7, 0) };
-            line.Children.Add(swatches[i]); line.Children.Add(new TextBlock { Text = new[] { "Tło paska", "Tekst", "Zegar" }[i] });
-            var option = new RadioButton { Content = line, GroupName = "Element", IsChecked = i == 0, Margin = new Thickness(0, 4, 22, 10), VerticalContentAlignment = VerticalAlignment.Center };
+            line.Children.Add(swatches[i]); line.Children.Add(new TextBlock { Text = new[] { UiText.Get("Tło paska"), UiText.Get("Tekst"), UiText.Get("Zegar") }[i] });
+            var option = new RadioButton { Content = line, GroupName = UiText.Get("Element"), IsChecked = i == 0, Margin = new Thickness(0, 4, 22, 10), VerticalContentAlignment = VerticalAlignment.Center };
             option.Checked += (_, _) => { target = i; palette.Set(Current(i)); }; targets.Children.Add(option);
         }
         Body.Children.Add(palette);
@@ -156,49 +165,49 @@ public partial class Editor : Window
         {
             Body.Children.Add(skin);
             skin.Click += (_, _) => { b.SkinBar = skin.IsChecked == true; swatches[1].Background = Paint(Ink(l)); palette.Set(Current(target)); Changed(); };
-            Hint("Wybór koloru tła wyłącza obraz i gradient. Możesz je ponownie zaznaczyć.");
+            Hint(UiText.Get("Wybór koloru tła wyłącza obraz i gradient. Możesz je ponownie zaznaczyć."));
         }
-        Range("Przezroczystość tła (%)", 100 - b.OpacityPercent, 0, 100, v => b.OpacityPercent = 100 - v);
-        Range("Zaokrąglenie (px)", b.Radius, 0, 60, v => b.Radius = v);
+        Range(UiText.Get("Przezroczystość tła (%)"), 100 - b.OpacityPercent, 0, 100, v => b.OpacityPercent = 100 - v);
+        Range(UiText.Get("Zaokrąglenie (px)"), b.Radius, 0, 60, v => b.Radius = v);
         Body.Children.Add(glass); glass.Click += (_, _) => { l.Glass = glass.IsChecked == true; Changed(); };
-        Toggle("Cień pod paskiem", l.Shadow, v => l.Shadow = v);
-        Toggle("Animacja pojawiania się", l.Animate, v => l.Animate = v);
-        TitleRow("Ikony i nazwy");
-        Range("Foldery i grupy (px)", b.FolderIconSize, 16, 96, v => b.FolderIconSize = v);
-        Range("Programy i pliki (px)", b.ProgramIconSize, 16, 96, v => b.ProgramIconSize = v);
+        Toggle(UiText.Get("Cień pod paskiem"), l.Shadow, v => l.Shadow = v);
+        Toggle(UiText.Get("Animacja pojawiania się"), l.Animate, v => l.Animate = v);
+        TitleRow(UiText.Get("Ikony i nazwy"));
+        Range(UiText.Get("Foldery i grupy (px)"), b.FolderIconSize, 16, 96, v => b.FolderIconSize = v);
+        Range(UiText.Get("Programy i pliki (px)"), b.ProgramIconSize, 16, 96, v => b.ProgramIconSize = v);
         SectionOptions();
-        Range("Ikony w menu (px)", l.MenuSize, 16, 64, v => l.MenuSize = v);
-        Toggle("Pokaż strzałki na ikonach skrótów", l.ShortcutArrows, v => l.ShortcutArrows = v);
-        Toggle("Podpisy przypiętych ikon", b.ShowLabels, v => b.ShowLabels = v);
+        Range(UiText.Get("Ikony w menu (px)"), l.MenuSize, 16, 64, v => l.MenuSize = v);
+        Toggle(UiText.Get("Pokaż strzałki na ikonach skrótów"), l.ShortcutArrows, v => l.ShortcutArrows = v);
+        Toggle(UiText.Get("Podpisy przypiętych ikon"), b.ShowLabels, v => b.ShowLabels = v);
     }
     void Placement()
     {
-        Actions(Btn("+ Nowy pasek", () => { int edge = (l.Edge + 2) % 4; index = draft.Bars.Count; group = -1; draft.Bars.Add(new Layout { Name = "Pasek " + (index + 1), Edge = edge }); Sync(); RefreshPage(); }),
-            Btn("Usuń bieżący pasek", () => { if (draft.Bars.Count > 1 && Confirm("Usunąć ten pasek z profilu?")) { draft.Bars.RemoveAt(index); index = 0; Sync(); RefreshPage(); } }));
+        Actions(Btn(UiText.Get("+ Nowy pasek"), () => { int edge = (l.Edge + 2) % 4; index = draft.Bars.Count; group = -1; draft.Bars.Add(new Layout { Name = UiText.Get("Pasek ") + (index + 1), Edge = edge }); Sync(); RefreshPage(); }),
+            Btn(UiText.Get("Usuń bieżący pasek"), () => { if (draft.Bars.Count > 1 && Confirm(UiText.Get("Usunąć ten pasek z profilu?"))) { draft.Bars.RemoveAt(index); index = 0; Sync(); RefreshPage(); } }));
 
-        TextField("Nazwa", l.Name, v => { l.Name = v; Sync(); });
+        TextField(UiText.Get("Nazwa"), l.Name, v => { l.Name = v; Sync(); });
         var screens = Forms.Screen.AllScreens;
-        Choose("Monitor", new[] { "Główny" }.Concat(screens.Select(s => $"{s.DeviceName}   {s.Bounds.Width} × {s.Bounds.Height}")).ToArray(),
+        Choose("Monitor", new[] { UiText.Get("Główny") }.Concat(screens.Select(s => $"{s.DeviceName}   {s.Bounds.Width} × {s.Bounds.Height}")).ToArray(),
             Array.FindIndex(screens, s => s.DeviceName == b.ScreenName) + 1, i => b.ScreenName = i == 0 ? null : screens[i - 1].DeviceName);
-        Choose("Krawędź", ["Lewa", "Górna", "Prawa", "Dolna"], l.Edge, v => { l.Edge = v; b.Bottom = v == 3; RefreshPage(); });
-        Choose("Wyrównanie", ["Początek", "Środek", "Koniec"], b.Alignment, v => b.Alignment = v);
+        Choose(UiText.Get("Krawędź"), [UiText.Get("Lewa"), UiText.Get("Górna"), UiText.Get("Prawa"), UiText.Get("Dolna")], l.Edge, v => { l.Edge = v; b.Bottom = v == 3; RefreshPage(); });
+        Choose(UiText.Get("Wyrównanie"), [UiText.Get("Początek"), UiText.Get("Środek"), UiText.Get("Koniec")], b.Alignment, v => b.Alignment = v);
         if(l.Edge%2==0)
         {
-            Range("Szerokość boczna",l.SideWidth,120,420,v=>l.SideWidth=v);
-            Range("Kolumny dysków",l.SideColumns,1,3,v=>l.SideColumns=v);
-            Range("Długość boczna (0 = auto)",l.SideLength,0,5000,v=>l.SideLength=v);
-            Choose("NetSpeedTray z boku",["Wykresy jeden pod drugim","Panel obok paska","Na pasku zadań"],l.SideNst,v=>l.SideNst=v);
+            Range(UiText.Get("Szerokość boczna"),l.SideWidth,120,420,v=>l.SideWidth=v);
+            Range(UiText.Get("Kolumny dysków"),l.SideColumns,1,3,v=>l.SideColumns=v);
+            Range(UiText.Get("Długość boczna (0 = auto)"),l.SideLength,0,5000,v=>l.SideLength=v);
+            Choose(UiText.Get("NetSpeedTray z boku"),[UiText.Get("Wykresy jeden pod drugim"),UiText.Get("Panel obok paska"),UiText.Get("Na pasku zadań")],l.SideNst,v=>l.SideNst=v);
         }
-        else Range("Minimalna długość (0 = auto)", l.MinLength, 0, 16384, v => l.MinLength = v);
-        Hint("Przeciągnij koniec paska, aby go poszerzyć. Dwuklik przywraca rozmiar automatyczny.");
-        Toggle("Zawsze na wierzchu", b.AlwaysOnTop, v => b.AlwaysOnTop = v);
-        Toggle("Rezerwuj miejsce dla paska", b.ReserveSpace, v => b.ReserveSpace = v);
-        Toggle("Automatycznie ukrywaj", b.AutoHide, v => b.AutoHide = v);
-        Range("Zwłoka ukrywania (ms)", l.Delay, 400, 7000, v => l.Delay = v);
+        else Range(UiText.Get("Minimalna długość (0 = auto)"), l.MinLength, 0, 16384, v => l.MinLength = v);
+        Hint(UiText.Get("Przeciągnij koniec paska, aby go poszerzyć. Dwuklik przywraca rozmiar automatyczny."));
+        Toggle(UiText.Get("Zawsze na wierzchu"), b.AlwaysOnTop, v => b.AlwaysOnTop = v);
+        Toggle(UiText.Get("Rezerwuj miejsce dla paska"), b.ReserveSpace, v => b.ReserveSpace = v);
+        Toggle(UiText.Get("Automatycznie ukrywaj"), b.AutoHide, v => b.AutoHide = v);
+        Range(UiText.Get("Zwłoka ukrywania (ms)"), l.Delay, 400, 7000, v => l.Delay = v);
         HandleSettings();
-        Range("Rozwijanie przy przeciąganiu (ms)", l.MenuHoverDelay, 100, 1800, v => l.MenuHoverDelay = v);
-        Range("Zmiana podmenu (ms)", l.MenuSwitchDelay, 100, 3000, v => l.MenuSwitchDelay = v);
-        Hint("Rezerwacja dotyczy całej krawędzi i działa przy wyłączonym autoukrywaniu.");
+        Range(UiText.Get("Rozwijanie przy przeciąganiu (ms)"), l.MenuHoverDelay, 100, 1800, v => l.MenuHoverDelay = v);
+        Range(UiText.Get("Zmiana podmenu (ms)"), l.MenuSwitchDelay, 100, 3000, v => l.MenuSwitchDelay = v);
+        Hint(UiText.Get("Rezerwacja dotyczy całej krawędzi i działa przy wyłączonym autoukrywaniu."));
     }
     void HandleSettings()
     {
@@ -216,10 +225,10 @@ public partial class Editor : Window
         {
             Width = 2 * 96 / 2.54, Height = 32, Margin = new Thickness(12,0,0,0),
             Background = Paint(0x152B40), Child = strip,
-            ToolTip = "Podgląd uchwytu po ukryciu paska"
+            ToolTip = UiText.Get("Podgląd uchwytu po ukryciu paska")
         };
-        Range("Grubość uchwytu (px)",l.TagSize,4,24,Resize,sampleHandle);
-        ColorBox("Kolor uchwytu",l.TagColor,v=>l.TagColor=v);
+        Range(UiText.Get("Grubość uchwytu (px)"),l.TagSize,4,24,Resize,sampleHandle);
+        ColorBox(UiText.Get("Kolor uchwytu"),l.TagColor,v=>l.TagColor=v);
     }
     bool Confirm(string msg) => MessageBox.Show(this, msg, "MF Launch Bar", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
 }

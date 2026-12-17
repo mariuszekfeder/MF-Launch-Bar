@@ -69,9 +69,9 @@ static class Blur
         {
             Marshal.StructureToPtr(new Policy{State=enabled?4:0,Tint=0x451B1610},memory,false);
             var data=new Data{Attribute=19,Pointer=memory,Size=(nuint)n};
-            if(!SetWindowCompositionAttribute(hwnd,ref data) && enabled) Program.Notify("Rozmycie Acrylic jest niedostępne.");
+            if(!SetWindowCompositionAttribute(hwnd,ref data) && enabled) Program.Notify(UiText.Get("Rozmycie Acrylic jest niedostępne."));
         }
-        catch(EntryPointNotFoundException){Program.Notify("Ten system nie obsługuje efektu Acrylic.");}
+        catch(EntryPointNotFoundException){Program.Notify(UiText.Get("Ten system nie obsługuje efektu Acrylic."));}
         finally{Marshal.FreeHGlobal(memory);}
     }
 }

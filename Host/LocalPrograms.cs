@@ -16,11 +16,11 @@ internal static class LocalPrograms
     internal static bool Startup => string.Equals(StartupCommand(),Command,StringComparison.OrdinalIgnoreCase);
     internal static void SetStartup(bool enabled)
     {
-        if (Program.Testing) throw new InvalidOperationException("Autostart jest niedostępny podczas testów.");
+        if (Program.Testing) throw new InvalidOperationException(UiText.Get("Autostart jest niedostępny podczas testów."));
         using var key = Registry.CurrentUser.CreateSubKey(RunKey);
         if (enabled)
         {
-            if (Command.Length>260) throw new IOException("Ścieżka do programu jest za długa dla autostartu Windows.");
+            if (Command.Length>260) throw new IOException(UiText.Get("Ścieżka do programu jest za długa dla autostartu Windows."));
             key.SetValue(Entry,Command);
         }
         else if (Startup) key.DeleteValue(Entry,false);
@@ -81,7 +81,7 @@ public partial class Editor
     bool SaveEditor()
     {
         if(startupChange==true && !LocalPrograms.Startup && LocalPrograms.StartupCommand()!=null &&
-            !Confirm("Inna kopia paska ma już ustawiony autostart. Zastąpić ją bieżącą kopią?")) return false;
+            !Confirm(UiText.Get("Inna kopia paska ma już ustawiony autostart. Zastąpić ją bieżącą kopią?"))) return false;
         Program.Commit(Profile.Clone(draft));
         if(newPassword!=null){Access.Set(newPassword);newPassword=null;}
         if(startupChange is bool enabled)
@@ -89,36 +89,36 @@ public partial class Editor
             LocalPrograms.SetStartup(enabled);
             startupChange=null;
         }
-        Status.Text="Zapisano zmiany"; return true;
+        Status.Text=UiText.Get("Zapisano zmiany"); return true;
     }
     void Integrations()
     {
-        TitleRow("Uruchamianie");
-        Toggle("Uruchamiaj pasek po zalogowaniu do Windows",startupChange ?? LocalPrograms.Startup,
+        TitleRow(UiText.Get("Uruchamianie"));
+        Toggle(UiText.Get("Uruchamiaj pasek po zalogowaniu do Windows"),startupChange ?? LocalPrograms.Startup,
             enabled=>startupChange=enabled);
-        Hint("Dotyczy bieżącego użytkownika i tej lokalizacji paska. Po przeniesieniu programu włącz opcję ponownie.");
-        TitleRow("Wykryte programy");
-        Hint(".NET Desktop Runtime x64   ·   "+Environment.Version+"   ·   działa");
-        Actions(Btn("Pobierz .NET Desktop Runtime 10.0 x64 ↗",()=>Open(LocalPrograms.DotNet)));
+        Hint(UiText.Get("Dotyczy bieżącego użytkownika i tej lokalizacji paska. Po przeniesieniu programu włącz opcję ponownie."));
+        TitleRow(UiText.Get("Wykryte programy"));
+        Hint(".NET Desktop Runtime x64   ·   "+Environment.Version+UiText.Get("   ·   działa"));
+        Actions(Btn(UiText.Get("Pobierz .NET Desktop Runtime 10.0 x64 ↗"),()=>Open(LocalPrograms.DotNet)));
         void Display(string name,string url,string feature)
         {
             var (path,running)=LocalPrograms.Find(name);
-            var state=running ? "działa" : path!=null ? "wykryto" : "nie wykryto";
+            var state=running ? UiText.Get("działa") : path!=null ? "wykryto" : UiText.Get("nie wykryto");
             Hint($"{name}   ·   {state}   ·   {feature}"+(path!=null ? "\n"+path : ""));
-            var get=Btn("Pobierz "+name+" ↗",()=>Open(url));
-            if(!running && path!=null) Actions(Btn("Uruchom "+name,()=>Open(path)),get);
+            var get=Btn(UiText.Get("Pobierz ")+name+" ↗",()=>Open(url));
+            if(!running && path!=null) Actions(Btn(UiText.Get("Uruchom ")+name,()=>Open(path)),get);
             else Actions(get);
         }
-        Display("NetSpeedTray",LocalPrograms.Nst,"wykresy na pasku");
-        Display("AIMP",LocalPrograms.Aimp,"tytuł nagrania w odtwarzaczu");
-        Actions(Btn("Sprawdź ponownie",()=>Page(true)));
+        Display("NetSpeedTray",LocalPrograms.Nst,UiText.Get("wykresy na pasku"));
+        Display("AIMP",LocalPrograms.Aimp,UiText.Get("tytuł nagrania w odtwarzaczu"));
+        Actions(Btn(UiText.Get("Sprawdź ponownie"),()=>Page(true)));
     }
 
     string? SelectProgram(string initial="")
     {
         var files=LocalPrograms.Discover(new[]{Environment.GetFolderPath(Environment.SpecialFolder.Programs),
             Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms)});
-        var dialog=new Window { Owner=this,Title="Programy z menu Start",Width=600,Height=460,
+        var dialog=new Window { Owner=this,Title=UiText.Get("Programy z menu Start"),Width=600,Height=460,
             WindowStartupLocation=WindowStartupLocation.CenterOwner };
         var body=new DockPanel { Margin=new Thickness(16) };
         dialog.Content=body;
@@ -126,9 +126,9 @@ public partial class Editor
         var list=new ListBox { DisplayMemberPath="Name",SelectedValuePath="Path" };
         var path=new TextBlock { TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,8,0,8) };
         var actions=new StackPanel { Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right };
-        var choose=Btn("Wybierz",()=>{ if(list.SelectedValue is string) dialog.DialogResult=true; });
+        var choose=Btn(UiText.Get("Wybierz"),()=>{ if(list.SelectedValue is string) dialog.DialogResult=true; });
         choose.IsDefault=true;
-        var cancel=Btn("Anuluj",()=>dialog.DialogResult=false); cancel.IsCancel=true;
+        var cancel=Btn(UiText.Get("Anuluj"),()=>dialog.DialogResult=false); cancel.IsCancel=true;
         actions.Children.Add(choose);actions.Children.Add(cancel);
         DockPanel.SetDock(search,Dock.Top);DockPanel.SetDock(actions,Dock.Bottom);DockPanel.SetDock(path,Dock.Bottom);
         body.Children.Add(search);body.Children.Add(actions);body.Children.Add(path);body.Children.Add(list);
@@ -138,7 +138,7 @@ public partial class Editor
                 .Where(x=>x.Name.Contains(search.Text.Trim(),StringComparison.CurrentCultureIgnoreCase)).ToArray();
             list.SelectedIndex=list.Items.Count>0 ? 0 : -1;
             choose.IsEnabled=list.Items.Count>0;
-            if(!choose.IsEnabled) path.Text="Brak wyników. Zmień wyszukiwaną nazwę lub wybierz plik ręcznie.";
+            if(!choose.IsEnabled) path.Text=UiText.Get("Brak wyników. Zmień wyszukiwaną nazwę lub wybierz plik ręcznie.");
         }
         list.SelectionChanged+=(_,_)=>path.Text=list.SelectedValue as string ?? "";
         search.TextChanged+=(_,_)=>Filter();

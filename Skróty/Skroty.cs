@@ -11,9 +11,9 @@ using System.Diagnostics;
 
 public sealed class Skroty : IWidget
 {
-    public string Name => "Programy i skróty";
+    public string Name => UiText.Get("Programy i skróty");
     public int Seconds => 60;
-    public Field[] Fields => [new("compact", "Zmniejsz odstępy", "False")];
+    public Field[] Fields => [new("compact", UiText.Get("Zmniejsz odstępy"), "False")];
     public FrameworkElement Create(Context c)
     {
         var host = c.Launcher!;

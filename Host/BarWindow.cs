@@ -40,7 +40,7 @@ sealed class BarWindow : Window
             hwnd = new WindowInteropHelper(this).Handle;
             HwndSource.FromHwnd(hwnd).AddHook(Hook);
             if(l.Acrylic) Blur.Apply(hwnd,true);
-            if (hotkey && !RegisterHotKey(hwnd, 1, 3, 0x50)) Program.Notify("Skrót Ctrl+Alt+P jest zajęty.");
+            if (hotkey && !RegisterHotKey(hwnd, 1, 3, 0x50)) Program.Notify(UiText.Get("Skrót Ctrl+Alt+P jest zajęty."));
         };
         Loaded += (_, _) =>
         {
@@ -69,7 +69,7 @@ sealed class BarWindow : Window
         {
             if(hotkey) UnregisterHotKey(hwnd,1);
             hotkey=keys;
-            if(keys && !RegisterHotKey(hwnd,1,3,0x50)) Program.Notify("Skrót Ctrl+Alt+P jest zajęty.");
+            if(keys && !RegisterHotKey(hwnd,1,3,0x50)) Program.Notify(UiText.Get("Skrót Ctrl+Alt+P jest zajęty."));
         }
         bool axisChanged=l.Edge%2!=next.Edge%2;
         bool reDock=l.Edge!=next.Edge || l.Bar.ScreenName!=next.Bar.ScreenName;
@@ -115,7 +115,7 @@ sealed class BarWindow : Window
         bool vertical=l.Edge%2==0;
         var grip=new Thumb {
             Cursor=vertical ? Cursors.SizeNS : Cursors.SizeWE,
-            ToolTip="Przeciągnij, aby zmienić długość. Kliknij dwukrotnie, aby dopasować.",
+            ToolTip=UiText.Get("Przeciągnij, aby zmienić długość. Kliknij dwukrotnie, aby dopasować."),
             Template=(ControlTemplate)System.Windows.Markup.XamlReader.Parse("""
                 <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" TargetType="Thumb">
                   <Border Background="Transparent"/>

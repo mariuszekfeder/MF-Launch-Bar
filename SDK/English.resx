@@ -1,0 +1,1223 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <data name="   ·   działa" xml:space="preserve">
+    <value>   ·   running</value>
+  </data>
+  <data name="   ·   tylko menu" xml:space="preserve">
+    <value>   ·   menu only</value>
+  </data>
+  <data name=" z tego paska?" xml:space="preserve">
+    <value> from this bar?</value>
+  </data>
+  <data name="(puste podmenu)" xml:space="preserve">
+    <value>(empty submenu)</value>
+  </data>
+  <data name="(puste)" xml:space="preserve">
+    <value>(empty)</value>
+  </data>
+  <data name="(pusty folder)" xml:space="preserve">
+    <value>(empty folder)</value>
+  </data>
+  <data name="{current}   ·   {points} pt   ·   Zmień czcionkę…" xml:space="preserve">
+    <value>{0}   ·   {1} pt   ·   Change font…</value>
+  </data>
+  <data name="← Poziom wyżej" xml:space="preserve">
+    <value>← Up one level</value>
+  </data>
+  <data name="+ Nowa grupa" xml:space="preserve">
+    <value>+ New group</value>
+  </data>
+  <data name="+ Nowa kolumna" xml:space="preserve">
+    <value>+ New column</value>
+  </data>
+  <data name="+ Nowy pasek" xml:space="preserve">
+    <value>+ New bar</value>
+  </data>
+  <data name="+ Podmenu" xml:space="preserve">
+    <value>+ Submenu</value>
+  </data>
+  <data name="+ Sekcja" xml:space="preserve">
+    <value>+ Section</value>
+  </data>
+  <data name="+ Separator" xml:space="preserve">
+    <value>+ Separator</value>
+  </data>
+  <data name="+ Separator paska" xml:space="preserve">
+    <value>+ Bar separator</value>
+  </data>
+  <data name="Aby utworzyć folder na dysku, użyj funkcji Nowy folder w oknie wyboru. Usuwanie skrótów pozostawia pliki na dysku." xml:space="preserve">
+    <value>Use New folder in the picker to create a folder on disk. Removing shortcuts leaves the files on disk.</value>
+  </data>
+  <data name="Alarm codzienny" xml:space="preserve">
+    <value>Daily alarm</value>
+  </data>
+  <data name="Alarm lokalny (HH:mm)" xml:space="preserve">
+    <value>Local alarm (HH:mm)</value>
+  </data>
+  <data name="Animacja pojawiania się" xml:space="preserve">
+    <value>Fade-in animation</value>
+  </data>
+  <data name="Anuluj" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Argumenty" xml:space="preserve">
+    <value>Arguments</value>
+  </data>
+  <data name="Automatycznie twórz kopię przed zmianą ustawień" xml:space="preserve">
+    <value>Back up before changing settings</value>
+  </data>
+  <data name="Automatycznie ukrywaj" xml:space="preserve">
+    <value>Auto-hide</value>
+  </data>
+  <data name="Automatycznie według podziałów" xml:space="preserve">
+    <value>Automatic using breaks</value>
+  </data>
+  <data name="Autor nieznany" xml:space="preserve">
+    <value>Unknown author</value>
+  </data>
+  <data name="Autostart jest niedostępny podczas testów." xml:space="preserve">
+    <value>Startup registration is unavailable during tests.</value>
+  </data>
+  <data name="Bez skórki graficznej" xml:space="preserve">
+    <value>No skin image</value>
+  </data>
+  <data name="Bez wykresu" xml:space="preserve">
+    <value>No graph</value>
+  </data>
+  <data name="Biblioteka True Launch Bar ↗" xml:space="preserve">
+    <value>True Launch Bar library ↗</value>
+  </data>
+  <data name="Brak pasków w profilu." xml:space="preserve">
+    <value>The profile has no bars.</value>
+  </data>
+  <data name="Brak profilu lub przekroczony limit ZIP (256 MB, 10 000 wpisów)." xml:space="preserve">
+    <value>Profile missing or ZIP limit exceeded (256 MB, 10,000 entries).</value>
+  </data>
+  <data name="Brak wyników. Zmień wyszukiwaną nazwę lub wybierz plik ręcznie." xml:space="preserve">
+    <value>No results. Try a different name or select the file manually.</value>
+  </data>
+  <data name="Całkowita pojemność" xml:space="preserve">
+    <value>Total capacity</value>
+  </data>
+  <data name="Cień pod paskiem" xml:space="preserve">
+    <value>Shadow under bar</value>
+  </data>
+  <data name="Ctrl + Alt + P otwiera ustawienia" xml:space="preserve">
+    <value>Open settings with Ctrl + Alt + P</value>
+  </data>
+  <data name="Cyfry zegara" xml:space="preserve">
+    <value>Clock digits</value>
+  </data>
+  <data name="Czcionka napisu" xml:space="preserve">
+    <value>Label font</value>
+  </data>
+  <data name="Dalej" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="Dalej…" xml:space="preserve">
+    <value>More…</value>
+  </data>
+  <data name="Data pod godziną" xml:space="preserve">
+    <value>Show date below time</value>
+  </data>
+  <data name="Data przypomnienia (dd.MM.rrrr)" xml:space="preserve">
+    <value>Reminder date (dd.MM.yyyy)</value>
+  </data>
+  <data name="Długość boczna (0 = auto)" xml:space="preserve">
+    <value>Vertical length (0 = auto)</value>
+  </data>
+  <data name="Dodaj regułę" xml:space="preserve">
+    <value>Add rule</value>
+  </data>
+  <data name="Dodawanie skrótów" xml:space="preserve">
+    <value>Add shortcuts</value>
+  </data>
+  <data name="Dokumenty" xml:space="preserve">
+    <value>Documents</value>
+  </data>
+  <data name="Dolna" xml:space="preserve">
+    <value>Bottom</value>
+  </data>
+  <data name="Domyślna" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="Domyślny alarm (%)" xml:space="preserve">
+    <value>Default alert threshold (%)</value>
+  </data>
+  <data name="Dotyczy bieżącego użytkownika i tej lokalizacji paska. Po przeniesieniu programu włącz opcję ponownie." xml:space="preserve">
+    <value>Applies to this user and app location. Turn this option on again after moving the app.</value>
+  </data>
+  <data name="Dyski" xml:space="preserve">
+    <value>Drives</value>
+  </data>
+  <data name="Dyski wymienne" xml:space="preserve">
+    <value>Removable drives</value>
+  </data>
+  <data name="działa" xml:space="preserve">
+    <value>running</value>
+  </data>
+  <data name="Dziedzicz wygląd" xml:space="preserve">
+    <value>Inherit appearance</value>
+  </data>
+  <data name="Dziennik błędów" xml:space="preserve">
+    <value>Error log</value>
+  </data>
+  <data name="Dzwiek" xml:space="preserve">
+    <value>Sound</value>
+  </data>
+  <data name="Dźwięk" xml:space="preserve">
+    <value>Sound</value>
+  </data>
+  <data name="Edytor skórki" xml:space="preserve">
+    <value>Skin editor</value>
+  </data>
+  <data name="Edytuj „Miejsca”…" xml:space="preserve">
+    <value>Edit “Places”…</value>
+  </data>
+  <data name="Edytuj grupę…" xml:space="preserve">
+    <value>Edit group…</value>
+  </data>
+  <data name="Efekt zależy od kompozycji pulpitu Windows i wymaga częściowo przezroczystego tła." xml:space="preserve">
+    <value>This effect depends on Windows desktop composition and requires a partially transparent background.</value>
+  </data>
+  <data name="Eksport konfiguracji" xml:space="preserve">
+    <value>Export configuration</value>
+  </data>
+  <data name="Eksportuj kompletną konfigurację do ZIP…" xml:space="preserve">
+    <value>Export complete configuration to ZIP…</value>
+  </data>
+  <data name="Element" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="Folder wtyczek" xml:space="preserve">
+    <value>Plugins folder</value>
+  </data>
+  <data name="Folder…" xml:space="preserve">
+    <value>Folder…</value>
+  </data>
+  <data name="Foldery i grupy" xml:space="preserve">
+    <value>Folders and groups</value>
+  </data>
+  <data name="Foldery i grupy (px)" xml:space="preserve">
+    <value>Folder and group icons (px)</value>
+  </data>
+  <data name="Format (np. HH:mm:ss)" xml:space="preserve">
+    <value>Format (e.g. HH:mm:ss)</value>
+  </data>
+  <data name="Gdy pasek się schowa lub zabraknie miejsca, panel NST może chwilowo wrócić na pasek zadań. " xml:space="preserve">
+    <value>The NST panel may temporarily return to the taskbar when the bar is hidden or runs out of space. </value>
+  </data>
+  <data name="Głośność" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="Główny" xml:space="preserve">
+    <value>Primary</value>
+  </data>
+  <data name="Górna" xml:space="preserve">
+    <value>Top</value>
+  </data>
+  <data name="Grubość uchwytu (px)" xml:space="preserve">
+    <value>Handle thickness (px)</value>
+  </data>
+  <data name="Grupy" xml:space="preserve">
+    <value>Groups</value>
+  </data>
+  <data name="Hasło ustawień" xml:space="preserve">
+    <value>Settings password</value>
+  </data>
+  <data name="Ikona (0 = domyślna)" xml:space="preserve">
+    <value>Icon size (0 = default)</value>
+  </data>
+  <data name="Ikony i nazwy" xml:space="preserve">
+    <value>Icons and labels</value>
+  </data>
+  <data name="Ikony i obrazy" xml:space="preserve">
+    <value>Icons and images</value>
+  </data>
+  <data name="Ikony i obrazy|*.ico;*.png;*.jpg;*.jpeg;*.bmp" xml:space="preserve">
+    <value>Icons and images|*.ico;*.png;*.jpg;*.jpeg;*.bmp</value>
+  </data>
+  <data name="Ikony w menu (px)" xml:space="preserve">
+    <value>Menu icons (px)</value>
+  </data>
+  <data name="Import dodaje odwołania do skrótów. Zachowaj oryginalne foldery na dysku. Ponowny import uzupełni grupy o nowe pozycje." xml:space="preserve">
+    <value>Import links to existing shortcuts. Keep the original folders on disk. Import again to add new items to your groups.</value>
+  </data>
+  <data name="Importuj foldery z True Launch Bar…" xml:space="preserve">
+    <value>Import folders from True Launch Bar…</value>
+  </data>
+  <data name="Importuj ZIP, PNG lub PDS…" xml:space="preserve">
+    <value>Import ZIP, PNG or PDS…</value>
+  </data>
+  <data name="Inna kopia paska ma już ustawiony autostart. Zastąpić ją bieżącą kopią?" xml:space="preserve">
+    <value>Another copy is configured to run at startup. Replace it with this copy?</value>
+  </data>
+  <data name="Instaluj tylko zaufane biblioteki zgodne z Pasek.SDK. Program ładuje je przy starcie." xml:space="preserve">
+    <value>Install only trusted plugins compatible with Pasek.SDK. The app loads them at startup.</value>
+  </data>
+  <data name="Język" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Język systemu" xml:space="preserve">
+    <value>System language</value>
+  </data>
+  <data name="Kalendarz" xml:space="preserve">
+    <value>Calendar</value>
+  </data>
+  <data name="Katalog programu" xml:space="preserve">
+    <value>Application folder</value>
+  </data>
+  <data name="Każdy poziom menu korzysta ze skórki paska. Jeśli brakuje grafiki menu, program używa tła paska." xml:space="preserve">
+    <value>Each menu level uses the bar skin. Menus without their own skin image use the bar background.</value>
+  </data>
+  <data name="Kliknij ☰ lub ikonę w zasobniku, aby otworzyć to okno. Przeciągnij plik na pasek, aby go przypiąć. Przeciągaj ikony i moduły, aby zmienić ich kolejność." xml:space="preserve">
+    <value>Click ☰ or the tray icon to open this window. Drag a file onto the bar to pin it. Drag icons and widgets to reorder them.</value>
+  </data>
+  <data name="Kliknij oryginalny panel prawym przyciskiem myszy, aby otworzyć menu NST. W widoku pionowym najpierw kliknij ułożone jeden pod drugim wykresy, aby pokazać oryginalny panel." xml:space="preserve">
+    <value>Right-click the native panel to open the NST menu. In vertical view, click the stacked graphs first to show the native panel.</value>
+  </data>
+  <data name="Kliknij, aby otworzyć oryginalny panel NST" xml:space="preserve">
+    <value>Click to open the native NST panel</value>
+  </data>
+  <data name="Kolor napisu" xml:space="preserve">
+    <value>Label color</value>
+  </data>
+  <data name="Kolor tła" xml:space="preserve">
+    <value>Background color</value>
+  </data>
+  <data name="Kolor uchwytu" xml:space="preserve">
+    <value>Handle color</value>
+  </data>
+  <data name="Kolumny dysków" xml:space="preserve">
+    <value>Drive columns</value>
+  </data>
+  <data name="Kolumny menu" xml:space="preserve">
+    <value>Menu columns</value>
+  </data>
+  <data name="Komunikat" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="Konfiguracja ZIP|*.zip" xml:space="preserve">
+    <value>ZIP configuration|*.zip</value>
+  </data>
+  <data name="Koniec" xml:space="preserve">
+    <value>End</value>
+  </data>
+  <data name="Kopie mają datę i godzinę. Możesz je usunąć ręcznie." xml:space="preserve">
+    <value>Backups are timestamped. You can delete them manually.</value>
+  </data>
+  <data name="Kopie zapasowe" xml:space="preserve">
+    <value>Backups</value>
+  </data>
+  <data name="Kopie zapasowe wszystkich pasków" xml:space="preserve">
+    <value>Backups for all bars</value>
+  </data>
+  <data name="Kosz" xml:space="preserve">
+    <value>Recycle Bin</value>
+  </data>
+  <data name="Kosz  " xml:space="preserve">
+    <value>Recycle Bin  </value>
+  </data>
+  <data name="Krawędź" xml:space="preserve">
+    <value>Edge</value>
+  </data>
+  <data name="Lewa" xml:space="preserve">
+    <value>Left</value>
+  </data>
+  <data name="Liczba kopii: {files.Length}    ·    Najnowsze na górze" xml:space="preserve">
+    <value>Backups: {0}    ·    Newest first</value>
+  </data>
+  <data name="Liczba kroków" xml:space="preserve">
+    <value>Number of steps</value>
+  </data>
+  <data name="Liczba pozycji w podmenu: {links.Count}. Po pierwszej zmianie pasek zapamięta własną listę. Pliki w folderze źródłowym pozostaną bez zmian." xml:space="preserve">
+    <value>Items in submenu: {0}. The first change creates a local list. Files in the source folder stay intact.</value>
+  </data>
+  <data name="Liczba rzędów" xml:space="preserve">
+    <value>Rows</value>
+  </data>
+  <data name="Limit grafiki to 8 MB." xml:space="preserve">
+    <value>The image size limit is 8 MB.</value>
+  </data>
+  <data name="Limit ikony to 16 MB." xml:space="preserve">
+    <value>The icon size limit is 16 MB.</value>
+  </data>
+  <data name="Limit rozmiaru wynosi 16 MB." xml:space="preserve">
+    <value>The size limit is 16 MB.</value>
+  </data>
+  <data name="Litera napędu" xml:space="preserve">
+    <value>Drive letter</value>
+  </data>
+  <data name="Lokalna" xml:space="preserve">
+    <value>Local</value>
+  </data>
+  <data name="Lokalna blokada edycji. Nie zabezpiecza plików profilu przed osobą z dostępem do folderu programu." xml:space="preserve">
+    <value>This locks editing in the app. Anyone with access to the app folder can still edit profile files.</value>
+  </data>
+  <data name="Lokalna lista skrótów MF Launch Bar" xml:space="preserve">
+    <value>Local MF Launch Bar shortcut list</value>
+  </data>
+  <data name="Lokalnie (HH:mm)" xml:space="preserve">
+    <value>Local time (HH:mm)</value>
+  </data>
+  <data name="Menu i podmenu" xml:space="preserve">
+    <value>Menus and submenus</value>
+  </data>
+  <data name="Menu systemowe Windows…" xml:space="preserve">
+    <value>Windows context menu…</value>
+  </data>
+  <data name="MF Launch Bar · błąd" xml:space="preserve">
+    <value>MF Launch Bar · Error</value>
+  </data>
+  <data name="MF Launch Bar · Ustawienia" xml:space="preserve">
+    <value>MF Launch Bar · Settings</value>
+  </data>
+  <data name="Miejsca" xml:space="preserve">
+    <value>Places</value>
+  </data>
+  <data name="Miejsce na pasku" xml:space="preserve">
+    <value>Bar section</value>
+  </data>
+  <data name="Minimalna długość (0 = auto)" xml:space="preserve">
+    <value>Minimum length (0 = auto)</value>
+  </data>
+  <data name="Muzyka" xml:space="preserve">
+    <value>Music</value>
+  </data>
+  <data name="Na pasku zadań" xml:space="preserve">
+    <value>On the taskbar</value>
+  </data>
+  <data name="Nagłówek" xml:space="preserve">
+    <value>Heading</value>
+  </data>
+  <data name="Napędy" xml:space="preserve">
+    <value>Drives</value>
+  </data>
+  <data name="Narzędzia" xml:space="preserve">
+    <value>Tools</value>
+  </data>
+  <data name="Nazwa" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Nazwa grupy" xml:space="preserve">
+    <value>Group name</value>
+  </data>
+  <data name="Nazwa karty (puste = wszystkie)" xml:space="preserve">
+    <value>Adapter name (blank = all)</value>
+  </data>
+  <data name="Nazwa przycisku" xml:space="preserve">
+    <value>Button name</value>
+  </data>
+  <data name="NetSpeedTray · opcja" xml:space="preserve">
+    <value>NetSpeedTray · optional</value>
+  </data>
+  <data name="NetSpeedTray · oryginalny panel" xml:space="preserve">
+    <value>NetSpeedTray · native panel</value>
+  </data>
+  <data name="NetSpeedTray musi być uruchomiony. Możesz go wyświetlić na jednym pasku MF naraz.&#xA;&#xA;" xml:space="preserve">
+    <value>NetSpeedTray must be running. It can be shown on one MF bar at a time.
+
+</value>
+  </data>
+  <data name="NetSpeedTray z boku" xml:space="preserve">
+    <value>NetSpeedTray on vertical bars</value>
+  </data>
+  <data name="Nie masz jeszcze kopii zapasowych." xml:space="preserve">
+    <value>No backups yet.</value>
+  </data>
+  <data name="nie wykryto" xml:space="preserve">
+    <value>not detected</value>
+  </data>
+  <data name="Nie znaleziono części skrótów ({result.missing}). Listę zapisano w ZIP w pliku „Brakujące skróty.txt”." xml:space="preserve">
+    <value>Some shortcuts were missing ({0}). See “Brakujące skróty.txt” inside the ZIP.</value>
+  </data>
+  <data name="Nie znaleziono pliku na tym komputerze." xml:space="preserve">
+    <value>File not found on this computer.</value>
+  </data>
+  <data name="Nieobsługiwany lub powtórzony wpis w ZIP." xml:space="preserve">
+    <value>Unsupported or duplicate ZIP entry.</value>
+  </data>
+  <data name="Niepoprawny plik." xml:space="preserve">
+    <value>Invalid file.</value>
+  </data>
+  <data name="Niepoprawny profil." xml:space="preserve">
+    <value>Invalid profile.</value>
+  </data>
+  <data name="Nieprawidłowa grafika w skórce." xml:space="preserve">
+    <value>Invalid image in skin.</value>
+  </data>
+  <data name="Nieprawidłowa grupa lub skrót w pliku ustawień." xml:space="preserve">
+    <value>Invalid group or shortcut in the settings file.</value>
+  </data>
+  <data name="Nieprawidłowa skórka." xml:space="preserve">
+    <value>Invalid skin.</value>
+  </data>
+  <data name="Nieprawidłowa ścieżka skrótu." xml:space="preserve">
+    <value>Invalid shortcut path.</value>
+  </data>
+  <data name="Nieprawidłowa ścieżka w archiwum." xml:space="preserve">
+    <value>Invalid path in archive.</value>
+  </data>
+  <data name="Nieprawidłowe hasło" xml:space="preserve">
+    <value>Incorrect password</value>
+  </data>
+  <data name="Nieprawidłowe ustawienia dysków lub zegara." xml:space="preserve">
+    <value>Invalid drive or clock settings.</value>
+  </data>
+  <data name="Nieprawidłowe ustawienia wyglądu." xml:space="preserve">
+    <value>Invalid appearance settings.</value>
+  </data>
+  <data name="Nowa grupa" xml:space="preserve">
+    <value>New group</value>
+  </data>
+  <data name="Nowa kolumna" xml:space="preserve">
+    <value>New column</value>
+  </data>
+  <data name="Nowe hasło" xml:space="preserve">
+    <value>New password</value>
+  </data>
+  <data name="Nowe podmenu" xml:space="preserve">
+    <value>New submenu</value>
+  </data>
+  <data name="NST · brak dostępu do okna" xml:space="preserve">
+    <value>NST · window access denied</value>
+  </data>
+  <data name="NST · uruchom NetSpeedTray" xml:space="preserve">
+    <value>NST · start NetSpeedTray</value>
+  </data>
+  <data name="O programie · MF Launch Bar 2.4" xml:space="preserve">
+    <value>About MF Launch Bar 2.4</value>
+  </data>
+  <data name="Obsługa" xml:space="preserve">
+    <value>Controls</value>
+  </data>
+  <data name="Ochrona ustawień" xml:space="preserve">
+    <value>Settings protection</value>
+  </data>
+  <data name="Odblokuj" xml:space="preserve">
+    <value>Unlock</value>
+  </data>
+  <data name="Odblokuj ustawienia MF Launch Bar" xml:space="preserve">
+    <value>Unlock MF Launch Bar settings</value>
+  </data>
+  <data name="Odczyt i zapis (MB/s)" xml:space="preserve">
+    <value>Read and write (MB/s)</value>
+  </data>
+  <data name="Odepnij" xml:space="preserve">
+    <value>Unpin</value>
+  </data>
+  <data name="Odepnij menu na pulpit" xml:space="preserve">
+    <value>Detach menu to desktop</value>
+  </data>
+  <data name="Odepnij podmenu" xml:space="preserve">
+    <value>Unpin submenu</value>
+  </data>
+  <data name="Odepnij skrót" xml:space="preserve">
+    <value>Unpin shortcut</value>
+  </data>
+  <data name="Odpiąć „{link.Name}” wraz z podmenu? Pliki na dysku pozostaną bez zmian." xml:space="preserve">
+    <value>Unpin “{0}” and its submenu? Files on disk stay intact.</value>
+  </data>
+  <data name="Odstęp po literze (px)" xml:space="preserve">
+    <value>Gap after drive letter (px)</value>
+  </data>
+  <data name="Odświeżanie (s)" xml:space="preserve">
+    <value>Refresh interval (s)</value>
+  </data>
+  <data name="Odtwarzacz" xml:space="preserve">
+    <value>Media player</value>
+  </data>
+  <data name="Ogólne" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="Opcja  ⓘ" xml:space="preserve">
+    <value>Optional  ⓘ</value>
+  </data>
+  <data name="Opróżnij kosz…" xml:space="preserve">
+    <value>Empty Recycle Bin…</value>
+  </data>
+  <data name="Otwórz" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Otwórz folder" xml:space="preserve">
+    <value>Open folder</value>
+  </data>
+  <data name="Otwórz w Eksploratorze" xml:space="preserve">
+    <value>Open in File Explorer</value>
+  </data>
+  <data name="Paleta kolorów" xml:space="preserve">
+    <value>Color palette</value>
+  </data>
+  <data name="Pamięć RAM" xml:space="preserve">
+    <value>RAM usage</value>
+  </data>
+  <data name="Panel obok paska" xml:space="preserve">
+    <value>Panel next to the bar</value>
+  </data>
+  <data name="Pasek " xml:space="preserve">
+    <value>Bar </value>
+  </data>
+  <data name="Pasek główny" xml:space="preserve">
+    <value>Main bar</value>
+  </data>
+  <data name="Paski i położenie" xml:space="preserve">
+    <value>Bars and placement</value>
+  </data>
+  <data name="PDS zapisuje grafikę, kolory, czcionki, wskaźniki i przezroczystość. Zaokrąglenie oraz gradient ustawisz w sekcji Wygląd." xml:space="preserve">
+    <value>PDS stores graphics, colors, fonts, indicators and transparency. Set corner radius and gradient in Appearance.</value>
+  </data>
+  <data name="Pionowa linia" xml:space="preserve">
+    <value>Vertical line</value>
+  </data>
+  <data name="Pionowe nagłówki folderów" xml:space="preserve">
+    <value>Vertical folder headings</value>
+  </data>
+  <data name="Pionowy" xml:space="preserve">
+    <value>Vertical</value>
+  </data>
+  <data name="Plik nie zawiera układu paska." xml:space="preserve">
+    <value>The file does not contain a bar layout.</value>
+  </data>
+  <data name="PNG od góry: zwykły, wskazany, wciśnięty." xml:space="preserve">
+    <value>PNG from top to bottom: normal, hovered, pressed.</value>
+  </data>
+  <data name="Po rozwinięciu paska lub zmianie jego położenia wykresy mogą pojawić się z niewielkim opóźnieniem." xml:space="preserve">
+    <value>Graphs may take a moment to appear after showing or moving the bar.</value>
+  </data>
+  <data name="Pobierz " xml:space="preserve">
+    <value>Download </value>
+  </data>
+  <data name="Pobierz .NET Desktop Runtime 10.0 x64 ↗" xml:space="preserve">
+    <value>Download .NET Desktop Runtime 10.0 x64 ↗</value>
+  </data>
+  <data name="Początek" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="Podaj dwa razy to samo hasło (minimum 6 znaków)." xml:space="preserve">
+    <value>Enter the same password twice (at least 6 characters).</value>
+  </data>
+  <data name="Podgląd  ·  zmiany niezapisane" xml:space="preserve">
+    <value>Preview · unsaved changes</value>
+  </data>
+  <data name="Podgląd menu" xml:space="preserve">
+    <value>Menu preview</value>
+  </data>
+  <data name="Podgląd profilu · kliknij Zastosuj lub OK" xml:space="preserve">
+    <value>Profile preview · click Apply or OK</value>
+  </data>
+  <data name="Podgląd uchwytu po ukryciu paska" xml:space="preserve">
+    <value>Auto-hide handle preview</value>
+  </data>
+  <data name="Podmenu zostało zmienione. Otwórz je ponownie." xml:space="preserve">
+    <value>The submenu changed. Reopen it and try again.</value>
+  </data>
+  <data name="Podpisy przypiętych ikon" xml:space="preserve">
+    <value>Labels for pinned icons</value>
+  </data>
+  <data name="Podpowiedzi przy skrótach" xml:space="preserve">
+    <value>Shortcut tooltips</value>
+  </data>
+  <data name="Podświetlenie pozycji" xml:space="preserve">
+    <value>Item highlight</value>
+  </data>
+  <data name="Podział panelu bocznego (%)" xml:space="preserve">
+    <value>Side panel split points (%)</value>
+  </data>
+  <data name="Pokaż dyski" xml:space="preserve">
+    <value>Show drives</value>
+  </data>
+  <data name="Pokaż i edytuj skróty…" xml:space="preserve">
+    <value>Show and edit shortcuts…</value>
+  </data>
+  <data name="Pokaż na pasku" xml:space="preserve">
+    <value>Show on bar</value>
+  </data>
+  <data name="Pokaż nazwę" xml:space="preserve">
+    <value>Show label</value>
+  </data>
+  <data name="Pokaż nazwę przy ikonie" xml:space="preserve">
+    <value>Show label next to the icon</value>
+  </data>
+  <data name="Pokaż procent" xml:space="preserve">
+    <value>Show percentage</value>
+  </data>
+  <data name="Pokaż skróty w „" xml:space="preserve">
+    <value>Show shortcuts in “</value>
+  </data>
+  <data name="Pokaż strzałki na ikonach skrótów" xml:space="preserve">
+    <value>Show arrows on shortcut icons</value>
+  </data>
+  <data name="Pokaż tytuł z AIMP" xml:space="preserve">
+    <value>Show title from AIMP</value>
+  </data>
+  <data name="Pokaż w Eksploratorze" xml:space="preserve">
+    <value>Show in File Explorer</value>
+  </data>
+  <data name="Pokaż wykresy obok paska" xml:space="preserve">
+    <value>Show graphs next to the bar</value>
+  </data>
+  <data name="Pokaż zegar" xml:space="preserve">
+    <value>Show clock</value>
+  </data>
+  <data name="Pora na przerwę" xml:space="preserve">
+    <value>Time for a break</value>
+  </data>
+  <data name="Powtórz hasło" xml:space="preserve">
+    <value>Confirm password</value>
+  </data>
+  <data name="Poziomy" xml:space="preserve">
+    <value>Horizontal</value>
+  </data>
+  <data name="Prawa" xml:space="preserve">
+    <value>Right</value>
+  </data>
+  <data name="Procent wolnego miejsca" xml:space="preserve">
+    <value>Free space percentage</value>
+  </data>
+  <data name="Procesor" xml:space="preserve">
+    <value>CPU</value>
+  </data>
+  <data name="Profil JSON|*.json" xml:space="preserve">
+    <value>JSON profile|*.json</value>
+  </data>
+  <data name="Profile i kopie zapasowe" xml:space="preserve">
+    <value>Profiles and backups</value>
+  </data>
+  <data name="Profile paska|*.json;*.zip|Profil JSON|*.json|Pełna konfiguracja ZIP|*.zip" xml:space="preserve">
+    <value>Bar profiles|*.json;*.zip|JSON profile|*.json|Full ZIP configuration|*.zip</value>
+  </data>
+  <data name="Profile wszystkich pasków" xml:space="preserve">
+    <value>Profiles for all bars</value>
+  </data>
+  <data name="Program lub plik…" xml:space="preserve">
+    <value>Program or file…</value>
+  </data>
+  <data name="Programy" xml:space="preserve">
+    <value>Programs</value>
+  </data>
+  <data name="Programy i pliki (px)" xml:space="preserve">
+    <value>Program and file icons (px)</value>
+  </data>
+  <data name="Programy i skróty" xml:space="preserve">
+    <value>Programs and shortcuts</value>
+  </data>
+  <data name="Programy z menu Start" xml:space="preserve">
+    <value>Programs from Start</value>
+  </data>
+  <data name="Przeciągnij koniec paska, aby go poszerzyć. Dwuklik przywraca rozmiar automatyczny." xml:space="preserve">
+    <value>Drag the end of the bar to make it wider. Double-click to restore automatic sizing.</value>
+  </data>
+  <data name="Przeciągnij, aby przesunąć NetSpeedTray" xml:space="preserve">
+    <value>Drag to move NetSpeedTray</value>
+  </data>
+  <data name="Przeciągnij, aby zmienić długość. Kliknij dwukrotnie, aby dopasować." xml:space="preserve">
+    <value>Drag to resize. Double-click to fit the contents.</value>
+  </data>
+  <data name="Przenoszenie na inny komputer" xml:space="preserve">
+    <value>Move to another computer</value>
+  </data>
+  <data name="Przezroczyste" xml:space="preserve">
+    <value>Transparent</value>
+  </data>
+  <data name="Przezroczystość tła (%)" xml:space="preserve">
+    <value>Background transparency (%)</value>
+  </data>
+  <data name="Przygotowali Mariusz MF i ChatGPT (Astra 6.3) · Codex" xml:space="preserve">
+    <value>Created by Mariusz MF and ChatGPT (Astra 6.3) · Codex</value>
+  </data>
+  <data name="Przypięte skróty" xml:space="preserve">
+    <value>Pinned shortcuts</value>
+  </data>
+  <data name="Przywróć do podglądu" xml:space="preserve">
+    <value>Restore to preview</value>
+  </data>
+  <data name="Przywróć domyślną czcionkę" xml:space="preserve">
+    <value>Restore default font</value>
+  </data>
+  <data name="Przywróć ikonę folderu" xml:space="preserve">
+    <value>Restore folder icon</value>
+  </data>
+  <data name="Przywróć listę z folderu…" xml:space="preserve">
+    <value>Restore folder contents…</value>
+  </data>
+  <data name="Przywróć panel na pasek zadań" xml:space="preserve">
+    <value>Return the panel to the taskbar</value>
+  </data>
+  <data name="Przywróć ustawienia domyślne" xml:space="preserve">
+    <value>Restore defaults</value>
+  </data>
+  <data name="Puste pole oznacza zawsze. Wpisz nazwy procesów, np. AIMP, Code. Użyj +AIMP, aby wystarczyło działanie programu w tle." xml:space="preserve">
+    <value>Leave blank to always show. Enter process names such as AIMP or Code. Use +AIMP to match an app running in the background.</value>
+  </data>
+  <data name="Rezerwacja dotyczy całej krawędzi i działa przy wyłączonym autoukrywaniu." xml:space="preserve">
+    <value>Reserves the whole screen edge when auto-hide is off.</value>
+  </data>
+  <data name="Rezerwuj miejsce dla paska" xml:space="preserve">
+    <value>Reserve space for the bar</value>
+  </data>
+  <data name="Rozmycie Acrylic (eksperymentalne)" xml:space="preserve">
+    <value>Acrylic blur (experimental)</value>
+  </data>
+  <data name="Rozmycie Acrylic jest niedostępne." xml:space="preserve">
+    <value>Acrylic blur is unavailable.</value>
+  </data>
+  <data name="Rozpocznij nową kolumnę" xml:space="preserve">
+    <value>Start a new column</value>
+  </data>
+  <data name="Rozwijaj jako menu" xml:space="preserve">
+    <value>Open as a menu</value>
+  </data>
+  <data name="Rozwijanie przy przeciąganiu (ms)" xml:space="preserve">
+    <value>Open menu while dragging (ms)</value>
+  </data>
+  <data name="Rozwijany folder…" xml:space="preserve">
+    <value>Folder menu…</value>
+  </data>
+  <data name="Rozwiń folder, wskazując go myszą. Środkowy przycisk otwiera folder w Eksploratorze. Esc zamyka bieżący poziom." xml:space="preserve">
+    <value>Hover to expand a folder. Middle-click opens it in File Explorer. Esc closes the current menu level.</value>
+  </data>
+  <data name="Rozwiń wybrany skrót, aby zmienić jego czcionkę, kolory i ikonę." xml:space="preserve">
+    <value>Expand a shortcut to change its font, colors and icon.</value>
+  </data>
+  <data name="Sekcja" xml:space="preserve">
+    <value>Section</value>
+  </data>
+  <data name="Sekundy przy domyślnym formacie" xml:space="preserve">
+    <value>Show seconds in the default format</value>
+  </data>
+  <data name="Separator" xml:space="preserve">
+    <value>Separator</value>
+  </data>
+  <data name="Siec" xml:space="preserve">
+    <value>Network</value>
+  </data>
+  <data name="Sieć" xml:space="preserve">
+    <value>Network</value>
+  </data>
+  <data name="Sieć  …" xml:space="preserve">
+    <value>Network …</value>
+  </data>
+  <data name="Skórka paska" xml:space="preserve">
+    <value>Bar skin</value>
+  </data>
+  <data name="Skórka paska|*.pds" xml:space="preserve">
+    <value>Bar skin|*.pds</value>
+  </data>
+  <data name="Skórki" xml:space="preserve">
+    <value>Skins</value>
+  </data>
+  <data name="Skórki i obrazy|*.zip;*.png;*.pds" xml:space="preserve">
+    <value>Skins and images|*.zip;*.png;*.pds</value>
+  </data>
+  <data name="Skrót Ctrl+Alt+P jest zajęty." xml:space="preserve">
+    <value>Ctrl+Alt+P is already in use.</value>
+  </data>
+  <data name="Skróty" xml:space="preserve">
+    <value>Shortcuts</value>
+  </data>
+  <data name="Skróty i grupy" xml:space="preserve">
+    <value>Shortcuts and groups</value>
+  </data>
+  <data name="Skróty i grupy…" xml:space="preserve">
+    <value>Shortcuts and groups…</value>
+  </data>
+  <data name="Sprawdź podgląd i zatwierdź zmiany przyciskiem „Zastosuj” lub „OK”." xml:space="preserve">
+    <value>Review the preview and click Apply or OK.</value>
+  </data>
+  <data name="Sprawdź ponownie" xml:space="preserve">
+    <value>Check again</value>
+  </data>
+  <data name="Strefa czasowa" xml:space="preserve">
+    <value>Time zone</value>
+  </data>
+  <data name="Strzałka przy podpisie" xml:space="preserve">
+    <value>Arrow next to the label</value>
+  </data>
+  <data name="Szerokość boczna" xml:space="preserve">
+    <value>Vertical bar width</value>
+  </data>
+  <data name="Szklany gradient i obrys" xml:space="preserve">
+    <value>Glass gradient and outline</value>
+  </data>
+  <data name="Ścieżka do programu jest za długa dla autostartu Windows." xml:space="preserve">
+    <value>The application path is too long for Windows startup.</value>
+  </data>
+  <data name="Ścieżka poza katalogiem profilu." xml:space="preserve">
+    <value>Path outside the profile folder.</value>
+  </data>
+  <data name="Środek" xml:space="preserve">
+    <value>Center</value>
+  </data>
+  <data name="Tekst" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="Ten komputer" xml:space="preserve">
+    <value>This PC</value>
+  </data>
+  <data name="Ten system nie obsługuje efektu Acrylic." xml:space="preserve">
+    <value>This system does not support Acrylic blur.</value>
+  </data>
+  <data name="Tło bez obrazu" xml:space="preserve">
+    <value>Background without image</value>
+  </data>
+  <data name="Tło menu PNG…" xml:space="preserve">
+    <value>Menu background PNG…</value>
+  </data>
+  <data name="Tło modułu" xml:space="preserve">
+    <value>Widget background</value>
+  </data>
+  <data name="Tło paska" xml:space="preserve">
+    <value>Bar background</value>
+  </data>
+  <data name="Treść alarmu" xml:space="preserve">
+    <value>Alarm text</value>
+  </data>
+  <data name="Treść przypomnienia" xml:space="preserve">
+    <value>Reminder text</value>
+  </data>
+  <data name="Trwale usunąć kopię „" xml:space="preserve">
+    <value>Permanently delete backup “</value>
+  </data>
+  <data name="Trwale usunąć wszystkie elementy z kosza?" xml:space="preserve">
+    <value>Permanently delete all items in the Recycle Bin?</value>
+  </data>
+  <data name="Tryb przenośny" xml:space="preserve">
+    <value>Portable mode</value>
+  </data>
+  <data name="Trzy stany PNG…" xml:space="preserve">
+    <value>Three-state PNG…</value>
+  </data>
+  <data name="Tylko ikona" xml:space="preserve">
+    <value>Icon only</value>
+  </data>
+  <data name="Tylko ikony w menu" xml:space="preserve">
+    <value>Icons only in menus</value>
+  </data>
+  <data name="Tylko napędy z regułą" xml:space="preserve">
+    <value>Show only drives with a rule</value>
+  </data>
+  <data name="tytuł nagrania w odtwarzaczu" xml:space="preserve">
+    <value>track title from the player</value>
+  </data>
+  <data name="Ukryj " xml:space="preserve">
+    <value>Hide </value>
+  </data>
+  <data name="Ukryj nazwę" xml:space="preserve">
+    <value>Hide label</value>
+  </data>
+  <data name="Umieść trzy obrazy tej samej wysokości jeden pod drugim." xml:space="preserve">
+    <value>Stack three images of the same height vertically.</value>
+  </data>
+  <data name="Uruchamiaj pasek po zalogowaniu do Windows" xml:space="preserve">
+    <value>Start the bar when I sign in to Windows</value>
+  </data>
+  <data name="Uruchamianie" xml:space="preserve">
+    <value>Startup</value>
+  </data>
+  <data name="Uruchom " xml:space="preserve">
+    <value>Launch </value>
+  </data>
+  <data name="Uruchom NetSpeedTray" xml:space="preserve">
+    <value>Start NetSpeedTray</value>
+  </data>
+  <data name="Uruchom ponownie" xml:space="preserve">
+    <value>Restart</value>
+  </data>
+  <data name="Ustaw hasło" xml:space="preserve">
+    <value>Set password</value>
+  </data>
+  <data name="Ustawienia" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Ustawienia · " xml:space="preserve">
+    <value>Settings · </value>
+  </data>
+  <data name="Ustawienia dysków…" xml:space="preserve">
+    <value>Drive settings…</value>
+  </data>
+  <data name="Ustawienia skrótów…" xml:space="preserve">
+    <value>Shortcut settings…</value>
+  </data>
+  <data name="Ustawienia zegara…" xml:space="preserve">
+    <value>Clock settings…</value>
+  </data>
+  <data name="Ustawienia…" xml:space="preserve">
+    <value>Settings…</value>
+  </data>
+  <data name="Usunąć grupę ze skrótami z paska?" xml:space="preserve">
+    <value>Remove this shortcut group from the bar?</value>
+  </data>
+  <data name="Usunąć skórkę " xml:space="preserve">
+    <value>Remove skin </value>
+  </data>
+  <data name="Usunąć ten pasek z profilu?" xml:space="preserve">
+    <value>Remove this bar from the profile?</value>
+  </data>
+  <data name="Usuń bieżący pasek" xml:space="preserve">
+    <value>Remove current bar</value>
+  </data>
+  <data name="Usuń grupę" xml:space="preserve">
+    <value>Remove group</value>
+  </data>
+  <data name="Usuń regułę" xml:space="preserve">
+    <value>Remove rule</value>
+  </data>
+  <data name="Usuń separator" xml:space="preserve">
+    <value>Remove separator</value>
+  </data>
+  <data name="Usuń tło menu" xml:space="preserve">
+    <value>Remove menu background</value>
+  </data>
+  <data name="Usuń z paska…" xml:space="preserve">
+    <value>Remove from bar…</value>
+  </data>
+  <data name="Usuń…" xml:space="preserve">
+    <value>Delete…</value>
+  </data>
+  <data name="Usuwanie kopii" xml:space="preserve">
+    <value>Delete backup</value>
+  </data>
+  <data name="Uśpij" xml:space="preserve">
+    <value>Sleep</value>
+  </data>
+  <data name="Utwórz kopię" xml:space="preserve">
+    <value>Create backup</value>
+  </data>
+  <data name="Użyj obrazu skórki zamiast koloru tła" xml:space="preserve">
+    <value>Use the skin image for the background</value>
+  </data>
+  <data name="Używaj grafiki skórki na pasku i we wszystkich menu" xml:space="preserve">
+    <value>Use skin images on the bar and all menus</value>
+  </data>
+  <data name="W folderze „{name}” nie znaleziono skrótów ani podfolderów." xml:space="preserve">
+    <value>No shortcuts or subfolders were found in “{0}”.</value>
+  </data>
+  <data name="W megabitach/s" xml:space="preserve">
+    <value>Use megabits/s</value>
+  </data>
+  <data name="W ZIP brakuje skrótu." xml:space="preserve">
+    <value>A shortcut is missing from the ZIP.</value>
+  </data>
+  <data name="W ZIP brakuje tła PNG opisanego przez tlbhost.xml, tlbskin.ini lub NetMonSkin.ini. Możesz wskazać wybraną grafikę PNG osobno." xml:space="preserve">
+    <value>The ZIP has no PNG background declared in tlbhost.xml, tlbskin.ini or NetMonSkin.ini. Select a PNG separately.</value>
+  </data>
+  <data name="Wczytaj czcionki, nagłówki i rozmiar ikon z True Launch Bar" xml:space="preserve">
+    <value>Import fonts, headings and icon sizes from True Launch Bar</value>
+  </data>
+  <data name="Wczytaj profil…" xml:space="preserve">
+    <value>Load profile…</value>
+  </data>
+  <data name="Wczytuj tylko zaufane profile. Rozpakować skróty i grafiki do nowego folderu w katalogu „Profile”? Pliki pozostaną tam również po anulowaniu zmian." xml:space="preserve">
+    <value>Load only trusted profiles. Extract shortcuts and images to a new folder under Profiles? Files remain there even if you cancel.</value>
+  </data>
+  <data name="WERSJA  2.4" xml:space="preserve">
+    <value>VERSION  2.4</value>
+  </data>
+  <data name="Widoczne w aplikacjach" xml:space="preserve">
+    <value>Show for applications</value>
+  </data>
+  <data name="Więcej ustawień…" xml:space="preserve">
+    <value>More settings…</value>
+  </data>
+  <data name="Windows anulował operację. Aby usunąć tylko wpis paska, wybierz „Odepnij skrót”." xml:space="preserve">
+    <value>Windows canceled the operation. Select “Unpin shortcut” to remove the item from the bar.</value>
+  </data>
+  <data name="Wolne" xml:space="preserve">
+    <value>Free</value>
+  </data>
+  <data name="Wolne miejsce" xml:space="preserve">
+    <value>Free space</value>
+  </data>
+  <data name="Wskaźnik" xml:space="preserve">
+    <value>Indicator</value>
+  </data>
+  <data name="Wskaż działający skrót, program lub plik" xml:space="preserve">
+    <value>Select a working shortcut, program or file</value>
+  </data>
+  <data name="Wskaż inny plik…" xml:space="preserve">
+    <value>Select another file…</value>
+  </data>
+  <data name="Wtyczki" xml:space="preserve">
+    <value>Plugins</value>
+  </data>
+  <data name="Wtyczki…" xml:space="preserve">
+    <value>Plugins…</value>
+  </data>
+  <data name="Wybierz" xml:space="preserve">
+    <value>Select</value>
+  </data>
+  <data name="Wybierz foldery ze skrótami" xml:space="preserve">
+    <value>Select folders with shortcuts</value>
+  </data>
+  <data name="Wybierz ikonę…" xml:space="preserve">
+    <value>Select icon…</value>
+  </data>
+  <data name="Wybierz inną nazwę niż plik bieżących ustawień." xml:space="preserve">
+    <value>Choose a filename different from the active settings file.</value>
+  </data>
+  <data name="Wybierz prawidłowy obraz PNG." xml:space="preserve">
+    <value>Select a valid PNG image.</value>
+  </data>
+  <data name="Wybór koloru tła wyłącza obraz i gradient. Możesz je ponownie zaznaczyć." xml:space="preserve">
+    <value>Choosing a background color disables the image and gradient. You can turn them back on.</value>
+  </data>
+  <data name="Wygląd" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="Wykres" xml:space="preserve">
+    <value>Graph</value>
+  </data>
+  <data name="Wykresy jeden pod drugim" xml:space="preserve">
+    <value>Stacked graphs</value>
+  </data>
+  <data name="wykresy na pasku" xml:space="preserve">
+    <value>graphs on the bar</value>
+  </data>
+  <data name="Wykryte programy" xml:space="preserve">
+    <value>Detected applications</value>
+  </data>
+  <data name="Wykryte programy z menu Start…" xml:space="preserve">
+    <value>Pick a program from Start…</value>
+  </data>
+  <data name="Wyłącz" xml:space="preserve">
+    <value>Turn off</value>
+  </data>
+  <data name="Wyłącz blokadę" xml:space="preserve">
+    <value>Disable lock</value>
+  </data>
+  <data name="Wyrównanie" xml:space="preserve">
+    <value>Alignment</value>
+  </data>
+  <data name="Wysokość wiersza" xml:space="preserve">
+    <value>Row height</value>
+  </data>
+  <data name="Wyśrodkuj" xml:space="preserve">
+    <value>Center</value>
+  </data>
+  <data name="Za duża ikona." xml:space="preserve">
+    <value>Icon is too large.</value>
+  </data>
+  <data name="Za dużo danych w archiwum." xml:space="preserve">
+    <value>Too much data in the archive.</value>
+  </data>
+  <data name="Za dużo danych w pakiecie." xml:space="preserve">
+    <value>Too much data in the package.</value>
+  </data>
+  <data name="Zajęte" xml:space="preserve">
+    <value>Used</value>
+  </data>
+  <data name="Zamknij" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Zamknij menu" xml:space="preserve">
+    <value>Close menu</value>
+  </data>
+  <data name="Zamknij pasek" xml:space="preserve">
+    <value>Close bar</value>
+  </data>
+  <data name="Zamknij program" xml:space="preserve">
+    <value>Exit application</value>
+  </data>
+  <data name="Zaokrąglenie (px)" xml:space="preserve">
+    <value>Corner radius (px)</value>
+  </data>
+  <data name="Zapisano profil" xml:space="preserve">
+    <value>Profile saved</value>
+  </data>
+  <data name="Zapisano ZIP · skróty: {result.count}" xml:space="preserve">
+    <value>ZIP saved · shortcuts: {0}</value>
+  </data>
+  <data name="Zapisano zmiany" xml:space="preserve">
+    <value>Changes saved</value>
+  </data>
+  <data name="Zapisz profil…" xml:space="preserve">
+    <value>Save profile…</value>
+  </data>
+  <data name="Zapisz skórkę jako…" xml:space="preserve">
+    <value>Save skin as…</value>
+  </data>
+  <data name="Zapisz ustawienia i uruchom ponownie MF Launch Bar, aby zmienić język." xml:space="preserve">
+    <value>Save your settings and restart MF Launch Bar to change the language.</value>
+  </data>
+  <data name="Zapisz zmiany, aby ustawić hasło" xml:space="preserve">
+    <value>Save changes to set the password</value>
+  </data>
+  <data name="Zapisz zmiany, aby wyłączyć blokadę" xml:space="preserve">
+    <value>Save changes to disable the lock</value>
+  </data>
+  <data name="Zarządzaj kopiami zapasowymi…" xml:space="preserve">
+    <value>Manage backups…</value>
+  </data>
+  <data name="Zasilanie" xml:space="preserve">
+    <value>Power</value>
+  </data>
+  <data name="Zastąpić podgląd wszystkich pasków jednym domyślnym paskiem? Zmiana zacznie obowiązywać dopiero po zapisaniu." xml:space="preserve">
+    <value>Replace the preview of all bars with one default bar? Apply or save to confirm.</value>
+  </data>
+  <data name="Zastąpić własną listę bieżącą zawartością folderu?" xml:space="preserve">
+    <value>Replace the custom list with the current folder contents?</value>
+  </data>
+  <data name="Zastosuj" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Zawijaj długie nazwy" xml:space="preserve">
+    <value>Wrap long labels</value>
+  </data>
+  <data name="Zawsze na wierzchu" xml:space="preserve">
+    <value>Always on top</value>
+  </data>
+  <data name="Zaznacz elementy widoczne na pasku. Strzałki zmieniają ich kolejność. Rozwiń nazwę, aby dostosować ustawienia." xml:space="preserve">
+    <value>Select what to show on the bar. Use the arrows to reorder. Expand an item to edit its settings.</value>
+  </data>
+  <data name="Zbyt duża grafika tła." xml:space="preserve">
+    <value>The background image is too large.</value>
+  </data>
+  <data name="Zbyt duży plik w skórce." xml:space="preserve">
+    <value>A file in the skin is too large.</value>
+  </data>
+  <data name="Zbyt wiele plików w archiwum." xml:space="preserve">
+    <value>Too many files in the archive.</value>
+  </data>
+  <data name="Zegar" xml:space="preserve">
+    <value>Clock</value>
+  </data>
+  <data name="ZIP zawiera profil, skórki, ikony, skróty i podmenu. Programy zainstaluj osobno." xml:space="preserve">
+    <value>The ZIP includes the profile, skins, icons, shortcuts and submenus. Install programs separately.</value>
+  </data>
+  <data name="Zmiana podmenu (ms)" xml:space="preserve">
+    <value>Submenu switch delay (ms)</value>
+  </data>
+  <data name="Zmień ikonę…" xml:space="preserve">
+    <value>Change icon…</value>
+  </data>
+  <data name="Zmień trzy stany…" xml:space="preserve">
+    <value>Change three-state image…</value>
+  </data>
+  <data name="Zmniejsz odstępy" xml:space="preserve">
+    <value>Reduce spacing</value>
+  </data>
+  <data name="Znajdź zamiennik w menu Start…" xml:space="preserve">
+    <value>Find a replacement in Start…</value>
+  </data>
+  <data name="Zwijana sekcja" xml:space="preserve">
+    <value>Collapsible section</value>
+  </data>
+  <data name="Zwiń do kolumny" xml:space="preserve">
+    <value>Collapse into a column</value>
+  </data>
+  <data name="Zwłoka ukrywania (ms)" xml:space="preserve">
+    <value>Auto-hide delay (ms)</value>
+  </data>
+</root>

@@ -135,16 +135,16 @@ public sealed class Settings
         using var document = JsonDocument.Parse(File.ReadAllText(path));
         var root = document.RootElement;
         if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("Groups", out _))
-            throw new JsonException("Plik nie zawiera układu paska.");
+            throw new JsonException(UiText.Get("Plik nie zawiera układu paska."));
         var result = root.Deserialize<Settings>()!;
         if (result.Disks?.Rules == null || result.Clock == null || result.Disks.Rules.Values.Any(v => v == null))
-            throw new JsonException("Nieprawidłowe ustawienia dysków lub zegara.");
+            throw new JsonException(UiText.Get("Nieprawidłowe ustawienia dysków lub zegara."));
         static bool Invalid(FolderLink link) => link == null || string.IsNullOrWhiteSpace(link.Name)
             || string.IsNullOrWhiteSpace(link.Path) || !Path.IsPathFullyQualified(link.Path);
         if (result.Appearances == null || result.Appearances.Values.Any(v => v == null))
-            throw new JsonException("Nieprawidłowe ustawienia wyglądu.");
+            throw new JsonException(UiText.Get("Nieprawidłowe ustawienia wyglądu."));
         if (result.Skins == null || result.Skins.Any(s => s == null || string.IsNullOrWhiteSpace(s.Name) || s.Top == null))
-            throw new JsonException("Nieprawidłowa skórka.");
+            throw new JsonException(UiText.Get("Nieprawidłowa skórka."));
         try
         {
             foreach (var group in result.Groups ?? [])
@@ -161,12 +161,12 @@ public sealed class Settings
         }
         catch (Exception ex) when (ex is InvalidDataException or ArgumentException or OutOfMemoryException or System.Runtime.InteropServices.ExternalException)
         {
-            throw new JsonException("Nieprawidłowa grafika w skórce.", ex);
+            throw new JsonException(UiText.Get("Nieprawidłowa grafika w skórce."), ex);
         }
         if (result.Pins == null || result.Pins.Any(Invalid) || result.Groups == null ||
             result.Groups.Any(group => group == null || string.IsNullOrWhiteSpace(group.Name)
                 || group.Folders == null || group.Folders.Any(Invalid)))
-            throw new JsonException("Nieprawidłowa grupa lub skrót w pliku ustawień.");
+            throw new JsonException(UiText.Get("Nieprawidłowa grupa lub skrót w pliku ustawień."));
         return result;
     }
 

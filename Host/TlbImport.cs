@@ -64,7 +64,7 @@ internal static class TlbImport
         return () =>
         {
             int index=parent.FindIndex(x=>x.BarId==folder.BarId);
-            if(index<0)throw new IOException("Podmenu zostało zmienione. Otwórz je ponownie.");
+            if(index<0)throw new IOException(UiText.Get("Podmenu zostało zmienione. Otwórz je ponownie."));
             parent[index]=parent[index] with {Children=children};
             outer?.Invoke();
         };
@@ -74,7 +74,7 @@ internal static class TlbImport
     {
         var links = Read(path);
         string name = new DirectoryInfo(path).Name;
-        if (links.Count == 0) throw new InvalidDataException($"W folderze „{name}” nie znaleziono skrótów ani podfolderów.");
+        if (links.Count == 0) throw new InvalidDataException(UiText.Format("W folderze „{name}” nie znaleziono skrótów ani podfolderów.", "W folderze „{0}” nie znaleziono skrótów ani podfolderów.", name));
         var groups = layout.Bar.Groups;
         int index = groups.FindIndex(g => string.Equals(g.Name, name, StringComparison.OrdinalIgnoreCase));
         if (index < 0) { index = groups.Count; groups.Add(new FolderGroup(name, [])); }

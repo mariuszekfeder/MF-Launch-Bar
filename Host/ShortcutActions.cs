@@ -13,7 +13,7 @@ sealed partial class Strip
             if(index<0)return;
             if(remove)
             {
-                if((directory || link.Children!=null) && MessageBox.Show($"Odpiąć „{link.Name}” wraz z podmenu? Pliki na dysku pozostaną bez zmian.",
+                if((directory || link.Children!=null) && MessageBox.Show(UiText.Format("Odpiąć „{link.Name}” wraz z podmenu? Pliki na dysku pozostaną bez zmian.", "Odpiąć „{0}” wraz z podmenu? Pliki na dysku pozostaną bez zmian.", link.Name),
                     "MF Launch Bar",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
                 source.RemoveAt(index);
             }
@@ -28,12 +28,12 @@ sealed partial class Strip
         if(source!=null)
         {
             if(!directory && link.Children==null)
-                Add(menu,"Wskaż inny plik…",()=>Change(false));
-            Add(menu,link.Children!=null || directory?"Odepnij podmenu":"Odepnij skrót",()=>Change(true));
+                Add(menu,UiText.Get("Wskaż inny plik…"),()=>Change(false));
+            Add(menu,link.Children!=null || directory?UiText.Get("Odepnij podmenu"):UiText.Get("Odepnij skrót"),()=>Change(true));
         }
         if(!exists)return;
-        Add(menu,"Pokaż w Eksploratorze",()=>Open("explorer.exe","/select,\""+link.Path+"\""));
-        Add(menu,"Menu systemowe Windows…",()=>{
+        Add(menu,UiText.Get("Pokaż w Eksploratorze"),()=>Open("explorer.exe","/select,\""+link.Path+"\""));
+        Add(menu,UiText.Get("Menu systemowe Windows…"),()=>{
             var point=Forms.Cursor.Position;
             View.Dispatcher.BeginInvoke(DispatcherPriority.Background,new Action(()=>Safe(()=>{
                 var owner=Window.GetWindow(View);
@@ -64,7 +64,7 @@ sealed partial class Strip
             e.Handled=true;
             var actions=Menu();
             if(link.Children==null && (Directory.Exists(link.Path) || File.Exists(link.Path)))
-                Add(actions,"Otwórz",()=>Open(link.Path,link.Arguments));
+                Add(actions,UiText.Get("Otwórz"),()=>Open(link.Path,link.Arguments));
             FileActions(actions,link,source,save);
             if(actions.Items.Count==0)return;
             ItemsControl? parent=item;

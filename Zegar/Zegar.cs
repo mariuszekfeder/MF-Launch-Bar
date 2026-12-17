@@ -11,8 +11,8 @@ using System.Diagnostics;
 
 public sealed class Zegar : IWidget
 {
-    public string Name => "Zegar";
-    public Field[] Fields => [new("alarm", "Alarm lokalny (HH:mm)"), new("message", "Treść alarmu", "Pora na przerwę")];
+    public string Name => UiText.Get("Zegar");
+    public Field[] Fields => [new("alarm", UiText.Get("Alarm lokalny (HH:mm)")), new("message", UiText.Get("Treść alarmu"), UiText.Get("Pora na przerwę"))];
     Context c = null!;
     TextBlock text = null!;
     string last = "";

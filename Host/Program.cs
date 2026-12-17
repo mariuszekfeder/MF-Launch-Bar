@@ -88,6 +88,7 @@ public record SkinPack(BarSkin Skin, Look Colors, SkinAppearance Style);
 public class Profile
 {
     public List<Layout> Bars { get; set; } = [new()];
+    public string? InterfaceLanguage { get; set; }
     public bool Hotkey { get; set; } = true;
     public bool AutoBackup { get; set; } = true;
     internal static string BackupDir => Path.Combine(Program.Home,"Kopie zapasowe");
@@ -106,7 +107,7 @@ public class Profile
     internal static Profile Parse(string json, Func<FolderLink,FolderLink>? resolve = null)
     {
         var p = JsonSerializer.Deserialize<Profile>(json);
-        if (p?.Bars == null || p.Bars.Count == 0) throw new InvalidDataException("Brak pasków w profilu.");
+        if (p?.Bars == null || p.Bars.Count == 0) throw new InvalidDataException(UiText.Get("Brak pasków w profilu."));
         foreach (var l in p.Bars)
         {
             var b = l.Bar;
@@ -119,8 +120,8 @@ public class Profile
                 l.Modules == null || l.SideOrder == null || l.ItemOrder == null || l.Order == null || l.Looks == null || b.Skins == null || b.Appearances == null ||
                 l.Modules.Values.Any(v => v?.Values == null) || b.Groups.Any(g => g?.Folders == null) ||
                 b.Pins.Any(x=>x.Children!=null))
-                throw new InvalidDataException("Niepoprawny profil.");
-            FolderLink Validate(FolderLink x) => !string.IsNullOrEmpty(x.Path) && Path.IsPathFullyQualified(x.Path) ? x : throw new InvalidDataException("Nieprawidłowa ścieżka skrótu.");
+                throw new InvalidDataException(UiText.Get("Niepoprawny profil."));
+            FolderLink Validate(FolderLink x) => !string.IsNullOrEmpty(x.Path) && Path.IsPathFullyQualified(x.Path) ? x : throw new InvalidDataException(UiText.Get("Nieprawidłowa ścieżka skrótu."));
             Map(b.Pins,Validate);
             foreach(var group in b.Groups) Map(group.Folders,Validate);
             foreach (var s in b.Skins) CheckSkin(s);
@@ -220,16 +221,18 @@ static class Program
             {
                 AppDomain.CurrentDomain.UnhandledException += (_, e) => File.AppendAllText(Path.Combine(AppContext.BaseDirectory, "test.txt"), e.ExceptionObject.ToString());
                 app.DispatcherUnhandledException += (_, e) => { File.AppendAllText(Path.Combine(AppContext.BaseDirectory, "test.txt"), e.Exception.ToString()); Environment.Exit(3); };
+                UiText.Configure("pl");
                 return Tests.Run();
             }
             app.DispatcherUnhandledException += (_, e) => { Log(e.Exception); Notify(e.Exception.Message); e.Handled = true; };
             Current = File.Exists(FileName) ? Profile.Read(FileName) : new();
+            UiText.Configure(Current.InterfaceLanguage);
             foreach (var layout in Current.Bars) Init(layout);
             if (!File.Exists(FileName)) Current.Save(FileName);
             trayIcon = TrayIcon();
-            tray = new Forms.NotifyIcon { Icon = trayIcon, Text = "MF Launch Bar 2.3", Visible = true, ContextMenuStrip = new() };
-            tray.ContextMenuStrip.Items.Add("Ustawienia…", null, (_, _) => Edit());
-            tray.ContextMenuStrip.Items.Add("Zamknij pasek", null, (_, _) => Quit());
+            tray = new Forms.NotifyIcon { Icon = trayIcon, Text = "MF Launch Bar 2.4", Visible = true, ContextMenuStrip = new() };
+            tray.ContextMenuStrip.Items.Add(UiText.Get("Ustawienia…"), null, (_, _) => Edit());
+            tray.ContextMenuStrip.Items.Add(UiText.Get("Zamknij pasek"), null, (_, _) => Quit());
             tray.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) Edit(); };
             Rebuild();
             return app.Run();
@@ -238,7 +241,7 @@ static class Program
         {
             Log(ex);
             if (Testing) File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "test.txt"), ex.ToString());
-            else MessageBox.Show(ex.Message, "MF Launch Bar · błąd");
+            else MessageBox.Show(ex.Message, UiText.Get("MF Launch Bar · błąd"));
             return 1;
         }
         finally { tray?.Dispose(); trayIcon?.Dispose(); if (Testing && Home != AppContext.BaseDirectory && Path.GetFileName(Home).StartsWith("pasek2-") && Path.GetDirectoryName(Home) == Path.TrimEndingDirectorySeparator(Path.GetTempPath())) { try { Directory.Delete(Home, true); } catch (IOException) { } } }

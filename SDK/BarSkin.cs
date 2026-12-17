@@ -12,11 +12,11 @@ public sealed record BarSkin(string Name, byte[] Top, byte[]? Bottom, int? TextC
     public static Bitmap Decode(byte[] png)
     {
         if (png.Length < 24 || !png.AsSpan(0, 8).SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }))
-            throw new InvalidDataException("Wybierz prawidłowy obraz PNG.");
+            throw new InvalidDataException(UiText.Get("Wybierz prawidłowy obraz PNG."));
         int w = BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(16));
         int h = BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(20));
         if (w <= 0 || h <= 0 || (long)w * h > 8_000_000 || w > 16384 || h > 16384)
-            throw new InvalidDataException("Zbyt duża grafika tła.");
+            throw new InvalidDataException(UiText.Get("Zbyt duża grafika tła."));
         using var stream = new MemoryStream(png);
         using var image = Image.FromStream(stream, false, true);
         return new Bitmap(image);
@@ -24,7 +24,7 @@ public sealed record BarSkin(string Name, byte[] Top, byte[]? Bottom, int? TextC
 
     private static byte[] Read(ZipArchiveEntry entry, int limit)
     {
-        if (entry.Length > limit) throw new InvalidDataException("Zbyt duży plik w skórce.");
+        if (entry.Length > limit) throw new InvalidDataException(UiText.Get("Zbyt duży plik w skórce."));
         using var stream = entry.Open();
         byte[] bytes = new byte[(int)entry.Length];
         stream.ReadExactly(bytes);
@@ -50,13 +50,13 @@ public sealed record BarSkin(string Name, byte[] Top, byte[]? Bottom, int? TextC
 
     public static List<BarSkin> Import(string path)
     {
-        if (new FileInfo(path).Length > 16_000_000) throw new InvalidDataException("Limit rozmiaru wynosi 16 MB.");
+        if (new FileInfo(path).Length > 16_000_000) throw new InvalidDataException(UiText.Get("Limit rozmiaru wynosi 16 MB."));
         var result = new List<BarSkin>();
         int total = 0;
         void Add(string name, byte[] top, byte[]? bottom, int? text)
         {
             total += top.Length + (bottom?.Length ?? 0);
-            if (total > 16000000 || result.Count >= 32) throw new InvalidDataException("Za dużo danych w pakiecie.");
+            if (total > 16000000 || result.Count >= 32) throw new InvalidDataException(UiText.Get("Za dużo danych w pakiecie."));
             using var check = top.Length == 0 ? null : Decode(top);
             using var other = bottom == null ? null : Decode(bottom);
             result.Add(new(name, top, bottom, text));
@@ -68,7 +68,7 @@ public sealed record BarSkin(string Name, byte[] Top, byte[]? Bottom, int? TextC
             return result;
         }
         using var zip = ZipFile.OpenRead(path);
-        if (zip.Entries.Count > 4096) throw new InvalidDataException("Zbyt wiele plików w archiwum.");
+        if (zip.Entries.Count > 4096) throw new InvalidDataException(UiText.Get("Zbyt wiele plików w archiwum."));
         var folders = zip.Entries.GroupBy(e => Path.GetDirectoryName(e.FullName), StringComparer.OrdinalIgnoreCase);
         static int? ColorValue(ZipArchiveEntry ini, string section)
         {
@@ -128,7 +128,7 @@ public sealed record BarSkin(string Name, byte[] Top, byte[]? Bottom, int? TextC
                 if (entry == null || !entry.Name.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) return null;
                 var bytes = Read(entry, 4000000);
                 total += bytes.Length;
-                if (total > 16000000) throw new InvalidDataException("Za dużo danych w pakiecie.");
+                if (total > 16000000) throw new InvalidDataException(UiText.Get("Za dużo danych w pakiecie."));
                 using var check = Decode(bytes);
                 return bytes;
             }
@@ -159,7 +159,7 @@ public sealed record BarSkin(string Name, byte[] Top, byte[]? Bottom, int? TextC
             };
         }
         if (result.Count == 0)
-            throw new InvalidDataException("W ZIP brakuje tła PNG opisanego przez tlbhost.xml, tlbskin.ini lub NetMonSkin.ini. Możesz wskazać wybraną grafikę PNG osobno.");
+            throw new InvalidDataException(UiText.Get("W ZIP brakuje tła PNG opisanego przez tlbhost.xml, tlbskin.ini lub NetMonSkin.ini. Możesz wskazać wybraną grafikę PNG osobno."));
         return result;
     }
 }

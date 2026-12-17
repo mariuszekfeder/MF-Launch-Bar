@@ -11,9 +11,9 @@ using System.Diagnostics;
 
 public sealed class Dyski : IWidget
 {
-    public string Name => "Dyski";
+    public string Name => UiText.Get("Dyski");
     public int Seconds => 3;
-    public Field[] Fields => [new("io", "Odczyt i zapis (MB/s)", "False")];
+    public Field[] Fields => [new("io", UiText.Get("Odczyt i zapis (MB/s)"), "False")];
     Context c = null!;
     UniformGrid panel = new();
     readonly Dictionary<string, (long r, long w, long time)> history = new();

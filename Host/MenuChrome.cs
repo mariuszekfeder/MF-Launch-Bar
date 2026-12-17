@@ -107,7 +107,7 @@ sealed partial class Strip
                 Width = 15,
                 Height = 15,
                 Source = StateImage(data, 3, 0),
-                ToolTip = "Zamknij menu",
+                ToolTip = UiText.Get("Zamknij menu"),
                 HorizontalAlignment = HorizontalAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Top,
                 Margin = new Thickness(0, 3, 14, 0)

@@ -15,10 +15,10 @@ static class UI
     }
     public static byte[] ImportIcon(string path)
     {
-        if (new FileInfo(path).Length > 16000000) throw new IOException("Limit ikony to 16 MB.");
+        if (new FileInfo(path).Length > 16000000) throw new IOException(UiText.Get("Limit ikony to 16 MB."));
         using var stream = File.OpenRead(path);
         var image = BitmapDecoder.Create(stream, BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.OnLoad).Frames.MaxBy(x => x.PixelWidth)!;
-        if ((long)image.PixelWidth * image.PixelHeight > 16000000) throw new IOException("Za duża ikona.");
+        if ((long)image.PixelWidth * image.PixelHeight > 16000000) throw new IOException(UiText.Get("Za duża ikona."));
         double scale = Math.Min(1, 256d / Math.Max(image.PixelWidth, image.PixelHeight));
         var png = new PngBitmapEncoder();
         png.Frames.Add(BitmapFrame.Create(new TransformedBitmap(image, new ScaleTransform(scale, scale))));

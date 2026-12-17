@@ -11,8 +11,8 @@ using System.Diagnostics;
 
 public sealed class Kalendarz : IWidget
 {
-    public string Name => "Kalendarz";
-    public Field[] Fields => [new("day", "Data przypomnienia (dd.MM.rrrr)"), new("memo", "Treść przypomnienia")];
+    public string Name => UiText.Get("Kalendarz");
+    public Field[] Fields => [new("day", UiText.Get("Data przypomnienia (dd.MM.rrrr)")), new("memo", UiText.Get("Treść przypomnienia"))];
     Button b = null!; Context c = null!; string last = "";
     public FrameworkElement Create(Context ctx)
     {
@@ -20,7 +20,7 @@ public sealed class Kalendarz : IWidget
         {
             var w = new Window
             {
-                Title = "Kalendarz",
+                Title = UiText.Get("Kalendarz"),
                 Topmost = true,
                 SizeToContent = SizeToContent.WidthAndHeight,
                 WindowStartupLocation = WindowStartupLocation.CenterScreen,

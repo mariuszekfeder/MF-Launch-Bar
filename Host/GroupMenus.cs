@@ -114,7 +114,7 @@ sealed partial class Strip
                 {
                     StyleSubmenu(item,link.Name);
                     Entries(item,link.Children,group);
-                    if(!item.HasItems)item.Items.Add(new MenuItem{Header="(puste)",IsEnabled=false});
+                    if(!item.HasItems)item.Items.Add(new MenuItem{Header=UiText.Get("(puste)"),IsEnabled=false});
                 }
                 if(link.Ink is int color)item.Foreground=Paint(color);
                 else if(group.Ink is int gc)item.Foreground=Paint(gc);
@@ -181,7 +181,7 @@ sealed partial class Strip
         var win=new Window{Title=group.Name,ShowInTaskbar=false,WindowStyle=WindowStyle.None,AllowsTransparency=true,
             Background=Brushes.Transparent,ResizeMode=ResizeMode.CanResizeWithGrip,Width=320,Height=440,Topmost=true,
             Content=frame,WindowStartupLocation=WindowStartupLocation.CenterScreen};
-        var top=new CheckBox{IsChecked=true,VerticalAlignment=VerticalAlignment.Center,ToolTip="Zawsze na wierzchu"};
+        var top=new CheckBox{IsChecked=true,VerticalAlignment=VerticalAlignment.Center,ToolTip=UiText.Get("Zawsze na wierzchu")};
         top.Click+=(_,_)=>win.Topmost=top.IsChecked==true;
         var close=Btn("×",win.Close);
         DockPanel.SetDock(close,Dock.Right);

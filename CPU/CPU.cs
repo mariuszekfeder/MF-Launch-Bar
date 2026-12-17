@@ -11,8 +11,8 @@ using System.Diagnostics;
 
 public sealed class CPU : IWidget
 {
-    public string Name => "Procesor";
-    public Field[] Fields => [new("chart", "Wykres", "True")];
+    public string Name => UiText.Get("Procesor");
+    public Field[] Fields => [new("chart", UiText.Get("Wykres"), "True")];
     [DllImport("kernel32.dll")] static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
     long prev, total;
     TextBlock text = new();
