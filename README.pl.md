@@ -6,6 +6,16 @@ Przygotowali **Mariusz MF i ChatGPT (Astra 6.3) · Codex**. Kod źródłowy MF L
 
 [![MF Launch Bar 2.3 na pulpicie Windows 11](Galeria/2.3/Pulpit.png)](Galeria/2.3/Pulpit.png)
 
+## Pobierz program dla Windows x64
+
+| Wersja | Z .NET | Wymaga .NET Desktop Runtime 10 x64 |
+| --- | --- | --- |
+| [2.4](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/tag/v2.4) | [MF Launch Bar 2.4](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.4/MF-Launch-Bar-2.4-win-x64.zip) | [Lite 2.4](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.4/MF-Launch-Bar-2.4-Lite-win-x64.zip) |
+| [2.3](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/tag/v2.3) | [MF Launch Bar 2.3](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.3/MF-Launch-Bar-2.3-win-x64.zip) | [Lite 2.3](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.3/MF-Launch-Bar-2.3-Lite-win-x64.zip) |
+| [2.0](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/tag/v2.3) | [MF Launch Bar 2.0](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.3/MF-Launch-Bar-2.0-win-x64.zip) | [Lite 2.0](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.3/MF-Launch-Bar-2.0-Lite-win-x64.zip) |
+
+Wersja 2.4 oferuje język polski i angielski. [Wszystkie wydania](https://github.com/mariuszekfeder/MF-Launch-Bar/releases) · [Kod 2.3 na licencji MIT](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.3/MF-Launch-Bar-2.3-source-MIT.zip)
+
 ## Zrzuty ekranu
 
 | Pasek boczny | Ustawienia grup |

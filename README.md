@@ -16,6 +16,15 @@
 
 Extract the ZIP to a writable folder and run **MF Launch Bar.exe**. If an earlier version is running, close it first.
 
+### Previous versions (Polish interface)
+
+| Version | Includes .NET | Requires .NET Desktop Runtime 10 x64 |
+| --- | --- | --- |
+| [2.3](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/tag/v2.3) | [MF Launch Bar 2.3](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.3/MF-Launch-Bar-2.3-win-x64.zip) | [Lite 2.3](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.3/MF-Launch-Bar-2.3-Lite-win-x64.zip) |
+| [2.0](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/tag/v2.3) | [MF Launch Bar 2.0](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.3/MF-Launch-Bar-2.0-win-x64.zip) | [Lite 2.0](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.3/MF-Launch-Bar-2.0-Lite-win-x64.zip) |
+
+[All releases](https://github.com/mariuszekfeder/MF-Launch-Bar/releases) · [2.3 source code (MIT)](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.3/MF-Launch-Bar-2.3-source-MIT.zip) · [Screenshot gallery](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.3/MF-Launch-Bar-Galeria.zip)
+
 ### Change the interface language
 
 Open the bar menu (☰), then choose **Settings → General → Language**, save, and restart the app. In Polish, the path is **Ustawienia → Ogólne → Język**. The system-language option uses Polish on Polish Windows and English elsewhere. Shortcut and group names retain the spelling stored in your profile.
