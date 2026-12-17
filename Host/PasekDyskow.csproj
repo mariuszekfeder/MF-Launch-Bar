@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <Version>2.3.0</Version>
+    <AssemblyName>MF Launch Bar</AssemblyName>
+    <Product>MF Launch Bar</Product>
+    <Authors>Mariusz MF i ChatGPT (Astra 6.3) · Codex</Authors>
+    <Company>Mariusz MF</Company>
+    <Description>MF Launch Bar · Mariusz MF i ChatGPT (Astra 6.3) · Codex</Description>
+    <AssemblyTitle>MF Launch Bar</AssemblyTitle>
+    <ApplicationIcon>MF.ico</ApplicationIcon>
+  </PropertyGroup>
+  <PropertyGroup><OutputType>WinExe</OutputType><ApplicationManifest>app.manifest</ApplicationManifest></PropertyGroup>
+  <ItemGroup><Resource Include="MF.ico" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../SDK/SDK.csproj" /></ItemGroup>
+</Project>
+

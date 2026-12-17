@@ -1,0 +1,65 @@
+using Microsoft.Win32;
+
+public partial class Editor
+{
+    readonly List<string> branch=[];
+    static byte[]? SelectPicture(bool states)
+    {
+        var dialog=new OpenFileDialog{Filter="PNG|*.png"};
+        if(dialog.ShowDialog()!=true)return null;
+        if(new FileInfo(dialog.FileName).Length>8000000) throw new IOException("Limit grafiki to 8 MB.");
+        var data=File.ReadAllBytes(dialog.FileName);
+        var bmp=Decode(data);
+        if(states && bmp.PixelHeight%3!=0) throw new IOException("Umieść trzy obrazy tej samej wysokości jeden pod drugim.");
+        return data;
+    }
+    void LabelPicker(LabelFont? selected, string? legacy, Action<LabelFont?> set)
+    {
+        TitleRow("Czcionka napisu");
+        Fonts(selected?.Name ?? legacy ?? l.MenuFont, Math.Clamp(selected?.Points ?? (float)l.MenuPoints,6,56),
+            selected?.Style ?? System.Drawing.FontStyle.Regular, (name,pt,style)=>set(new LabelFont(name,pt,style)));
+        if(selected!=null || legacy!=null)
+            Actions(Btn("Przywróć domyślną czcionkę",()=>{set(null);RefreshPage();}));
+    }
+    void VisualOptions(int size,int? bg,int? ink,LabelFont? selected,string? font,byte[]? states,string? apps,
+        Action<int> resize,Action<int?> paint,Action<int?> color,Action<LabelFont?> face,Action<byte[]?> sprite,Action<string> rules)
+    {
+        LabelPicker(selected,font,face);
+        Range("Ikona (0 = domyślna)",size,0,96,resize);
+        ColorBox("Kolor tła",bg??0x174863,v=>paint(v));
+        ColorBox("Kolor napisu",ink??Ink(l),v=>color(v));
+        Actions(Btn(states==null?"Trzy stany PNG…":"Zmień trzy stany…",()=>{
+            if(SelectPicture(true) is byte[] data) {sprite(data);RefreshPage();}
+        }),Btn("Dziedzicz wygląd",()=>{resize(0);paint(null);color(null);face(null);sprite(null);RefreshPage();}));
+        Hint("PNG od góry: zwykły, wskazany, wciśnięty.");
+        TextField("Widoczne w aplikacjach",apps,rules);
+        Hint("Puste pole oznacza zawsze. Wpisz nazwy procesów, np. AIMP, Code. Użyj +AIMP, aby wystarczyło działanie programu w tle.");
+    }
+    void CustomizeGroup(FolderGroup original,Action<Func<FolderGroup,FolderGroup>> change)
+    {
+        var g=original;
+        Choose("Kolumny menu",["Automatycznie według podziałów","2","3","4","5","6"],g.Columns-1,v=>change(x=>x with{Columns=v+1}));
+        Toggle("Tylko ikony w menu",g.IconOnly,v=>change(x=>x with{IconOnly=v}));
+        Actions(Btn("Tło menu PNG…",()=>{if(SelectPicture(false) is byte[] data){change(x=>x with{Wallpaper=data});RefreshPage();}}),
+            Btn("Usuń tło menu",()=>{change(x=>x with{Wallpaper=null});RefreshPage();}));
+        VisualOptions(g.Size,g.Background,g.Ink,g.Typeface,g.Font,g.States,g.Apps,
+            v=>change(x=>x with{Size=v}),v=>change(x=>x with{Background=v}),v=>change(x=>x with{Ink=v}),
+            v=>change(x=>x with{Font=null,Typeface=v}),v=>change(x=>x with{States=v}),v=>change(x=>x with{Apps=v}));
+    }
+    void CustomizeLink(FolderLink item,Action<Func<FolderLink,FolderLink>> change)
+    {
+        Toggle("Tylko ikona",item.IconOnly,v=>change(x=>x with{IconOnly=v}));
+        if(group>=0) Toggle("Rozpocznij nową kolumnę",item.BreakBefore,v=>change(x=>x with{BreakBefore=v}));
+        VisualOptions(item.Size,item.Background,item.Ink,item.Typeface,item.Font,item.States,item.Apps,
+            v=>change(x=>x with{Size=v}),v=>change(x=>x with{Background=v}),v=>change(x=>x with{Ink=v}),
+            v=>change(x=>x with{Font=null,Typeface=v}),v=>change(x=>x with{States=v}),v=>change(x=>x with{Apps=v}));
+    }
+    void SectionOptions()
+    {
+        TitleRow("Menu i podmenu");
+        Toggle("Zawijaj długie nazwy",l.WrapLabels,v=>l.WrapLabels=v);
+        ColorBox("Podświetlenie pozycji",l.Highlight,v=>l.Highlight=v);
+        Toggle("Rozmycie Acrylic (eksperymentalne)",l.Acrylic,v=>l.Acrylic=v);
+        Hint("Efekt zależy od kompozycji pulpitu Windows i wymaga częściowo przezroczystego tła.");
+    }
+}

@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+.sdk/
+.vs/
+.vscode/
+Wydanie/
+Wyniki testów/
+Ustawienia/
+Profile/
+Kopie zapasowe/
+Logi/
+*.user
+*.suo
+*.pdb

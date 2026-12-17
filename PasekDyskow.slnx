@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/Host/">
+    <Project Path="Host/PasekDyskow.csproj" />
+  </Folder>
+  <Project Path="CPU/CPU.csproj" />
+  <Project Path="Dyski/Dyski.csproj" />
+  <Project Path="Dźwięk/Dzwiek.csproj" />
+  <Project Path="Grupy/Grupy.csproj" />
+  <Project Path="Kalendarz/Kalendarz.csproj" />
+  <Project Path="Kosz/Kosz.csproj" />
+  <Project Path="Muzyka/Muzyka.csproj" />
+  <Project Path="NetSpeedTray/NetSpeedTray.csproj" />
+  <Project Path="RAM/RAM.csproj" />
+  <Project Path="SDK/SDK.csproj" />
+  <Project Path="Sieć/Siec.csproj" />
+  <Project Path="Skróty/Skróty.csproj" />
+  <Project Path="Zasilanie/Zasilanie.csproj" />
+  <Project Path="Zegar/Zegar.csproj" />
+</Solution>
