@@ -7,7 +7,13 @@ public partial class Editor : Window
     Settings b => l.Bar;
     Strip? sample;
     readonly DispatcherTimer delay = new() { Interval = TimeSpan.FromMilliseconds(240) };
-    readonly string[] pages = [UiText.Get("Wygląd"), UiText.Get("Paski i położenie"), UiText.Get("Skórki"), UiText.Get("Wtyczki"), UiText.Get("Skróty i grupy"), UiText.Get("Zegar"), UiText.Get("Dyski"), UiText.Get("Profile i kopie zapasowe"), UiText.Get("Ogólne")];
+    readonly string[] pages = [UiText.Get("Wygląd"), UiText.Get("Paski i położenie"), UiText.Get("Skórki"), UiText.Get("Wtyczki"), UiText.Get("Skróty i grupy"), UiText.Get("Zegar"), UiText.Get("Dyski"), UiText.Get("Profile i kopie zapasowe"), Get("Ogólne"),
+        Get("Menu i podmenu"),T("Menu kontekstowe","Context menu"),T("Konserwacja skrótów","Shortcut maintenance"),
+        T("Mysz i przeciąganie","Mouse and dragging"),T("Podpowiedzi","Tooltips"),T("Zabezpieczenia","Security"),
+        T("O programie","About"),T("Foldery wirtualne","Virtual folders"),T("Ikony i przyciski","Icons and buttons"),
+        "NetSpeedTray",T("Muzyka","Music")];
+    static readonly int[] navigation=[8,1,0,2,9,10,4,17,16,11,12,13,3,5,6,18,19,14,7,15];
+    internal void Navigate(int page)=>Nav.SelectedIndex=Array.IndexOf(navigation,page);
     public Editor(Profile profile, int current, int section, int selection = -1)
     {
         group = selection;
@@ -19,15 +25,15 @@ public partial class Editor : Window
         Apply.Content = UiText.Get((string)Apply.Content);
         draft = profile; index = current;
         Height = Math.Min(Height, SystemParameters.WorkArea.Height - 20);
-        for (int i = 0; i < pages.Length; i++)
+        foreach(int i in navigation)
         {
-            var row = new StackPanel { Orientation = Orientation.Horizontal };
-            row.Children.Add(new TextBlock { FontFamily = new FontFamily("Segoe MDL2 Assets"), Text = new[] { "\uE771", "\uE7F4", "\uE790", "\uE74C", "\uE8B7", "\uE917", "\uEDA2", "\uE74E", "\uE713" }[i], Width = 27, VerticalAlignment = VerticalAlignment.Center });
-            row.Children.Add(new TextBlock { Text = pages[i], MaxWidth=120, TextWrapping=TextWrapping.Wrap, Foreground = Brushes.White }); Nav.Items.Add(row);
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Margin=new Thickness(i is 10 or 17 or 16 or 11 or 5 or 6 or 18 or 19?12:0,0,0,0) };
+            row.Children.Add(new TextBlock { FontFamily = new FontFamily("Segoe MDL2 Assets"), Text = new[] { "\uE771", "\uE7F4", "\uE790", "\uE74C", "\uE8B7", "\uE917", "\uEDA2", "\uE74E", "\uE713","\uE700","\uE712","\uE90F","\uE962","\uE946","\uE72E","\uE946","\uE8B7","\uECA5","\uE968","\uE8D6" }[i], Width = 27, VerticalAlignment = VerticalAlignment.Center });
+            row.Children.Add(new TextBlock { Text = pages[i], MaxWidth=141, TextWrapping=TextWrapping.Wrap, Foreground = Brushes.White }); Nav.Items.Add(row);
         }
-        Nav.SelectedIndex = section; Sync();
+        Navigate(section); Sync();
         Selector.SelectionChanged += (_, e) => { if (Selector.SelectedIndex >= 0 && Selector.SelectedIndex != index) { index = Selector.SelectedIndex; group = -1; Page(); } };
-        Nav.SelectionChanged += (_, _) => Page();
+        Nav.SelectionChanged += (_, _) => { Nav.ScrollIntoView(Nav.SelectedItem); Page(); };
         Cancel.Click += (_, _) => Close(); ExitApp.Click += (_, _) => Program.Quit();
         Apply.Click += (_, _) => Safe(() => { SaveEditor(); });
         OK.Click += (_, _) => Safe(() => { if(SaveEditor()) Close(); });
@@ -51,8 +57,8 @@ public partial class Editor : Window
         saveBranch=null;
         double y = keep ? Scroll.VerticalOffset : 0;
         Program.Init(l);
-        Body.Children.Clear(); Heading.Text = pages[Nav.SelectedIndex];
-        switch (Nav.SelectedIndex)
+        Body.Children.Clear(); int page=navigation[Nav.SelectedIndex]; Heading.Text = pages[page];
+        switch (page)
         {
             case 0: Appearance(); break;
             case 1: Placement(); break;
@@ -67,12 +73,26 @@ public partial class Editor : Window
                     draft.InterfaceLanguage switch { "pl" => 1, "en" => 2, _ => 0 },
                     choice => draft.InterfaceLanguage = choice == 1 ? "pl" : choice == 2 ? "en" : null);
                 Hint(UiText.Get("Zapisz ustawienia i uruchom ponownie MF Launch Bar, aby zmienić język."));
-                TitleRow(UiText.Get("O programie · MF Launch Bar 2.4"));
+                Integrations();
+                Toggle(Get("Ctrl + Alt + P otwiera ustawienia"), draft.Hotkey, v => draft.Hotkey = v);
+                break;
+            case 9: MenuPage();break;
+            case 10: CommandPage();break;
+            case 11: Maintenance();break;
+            case 12: MousePage();break;
+            case 13: TipPage();break;
+            case 14: LockPage();break;
+            case 16: VirtualPage();break;
+            case 17: IconsPage();break;
+            case 18: Plugins("NetSpeedTray");break;
+            case 19: Plugins("Muzyka");break;
+            case 15:
+                TitleRow(T("O programie","About")+" · MF Launch Bar 2.5");
                 Hint(UiText.Get("Przygotowali Mariusz MF i ChatGPT (Astra 6.3) · Codex"));
-                Integrations(); LockPage();
+
                 TitleRow(UiText.Get("Obsługa"));
-                Toggle(UiText.Get("Ctrl + Alt + P otwiera ustawienia"), draft.Hotkey, v => draft.Hotkey = v);
-                Toggle(UiText.Get("Podpowiedzi przy skrótach"), l.Tips, v => l.Tips = v);
+
+
                 Hint(UiText.Get("Kliknij ☰ lub ikonę w zasobniku, aby otworzyć to okno. Przeciągnij plik na pasek, aby go przypiąć. Przeciągaj ikony i moduły, aby zmienić ich kolejność."));
                 TitleRow(UiText.Get("Tryb przenośny"));
                 Hint(Program.Home);
@@ -172,10 +192,15 @@ public partial class Editor : Window
         Body.Children.Add(glass); glass.Click += (_, _) => { l.Glass = glass.IsChecked == true; Changed(); };
         Toggle(UiText.Get("Cień pod paskiem"), l.Shadow, v => l.Shadow = v);
         Toggle(UiText.Get("Animacja pojawiania się"), l.Animate, v => l.Animate = v);
+        Actions(Btn(pages[17],()=>Navigate(17)),Btn(pages[9],()=>Navigate(9)));
+    }
+    void IconsPage()
+    {
+        Toggle(T("Uprość nazwy nowych skrótów","Simplify new shortcut names"),l.Menu.Clean,v=>l.Menu.Clean=v);
         TitleRow(UiText.Get("Ikony i nazwy"));
         Range(UiText.Get("Foldery i grupy (px)"), b.FolderIconSize, 16, 96, v => b.FolderIconSize = v);
         Range(UiText.Get("Programy i pliki (px)"), b.ProgramIconSize, 16, 96, v => b.ProgramIconSize = v);
-        SectionOptions();
+
         Range(UiText.Get("Ikony w menu (px)"), l.MenuSize, 16, 64, v => l.MenuSize = v);
         Toggle(UiText.Get("Pokaż strzałki na ikonach skrótów"), l.ShortcutArrows, v => l.ShortcutArrows = v);
         Toggle(UiText.Get("Podpisy przypiętych ikon"), b.ShowLabels, v => b.ShowLabels = v);

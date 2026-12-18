@@ -43,9 +43,11 @@ sealed partial class Strip
         }
     }
 
-    static DragDropEffects Effect(DragEventArgs e)
+    DragDropEffects Effect(DragEventArgs e)
     {
-        if(drag is { } d && e.Data.GetDataPresent(d.key))return e.AllowedEffects & DragDropEffects.Move;
+        if(l.Menu.Locked)return DragDropEffects.None;
+        if(drag is { } d && e.Data.GetDataPresent(d.key))
+            return e.AllowedEffects & (e.KeyStates.HasFlag(DragDropKeyStates.ControlKey)?DragDropEffects.Copy:DragDropEffects.Move);
         if(!e.Data.GetDataPresent(DataFormats.FileDrop))return DragDropEffects.None;
         return e.AllowedEffects.HasFlag(DragDropEffects.Link)?DragDropEffects.Link:e.AllowedEffects & DragDropEffects.Copy;
     }
@@ -82,13 +84,11 @@ sealed partial class Strip
         button.Drop+=(_,e)=>DropHere(e,group.Folders,group.Folders.Count);
     }
 
-    internal static bool InsertFiles(List<FolderLink> target,int index,string[] files)
+    internal static bool InsertFiles(List<FolderLink> target,int index,string[] files,bool clean=true)
     {
         var known=new HashSet<string>(target.Select(x=>x.Path),StringComparer.OrdinalIgnoreCase);
-        var added=files.Where(x=>!string.IsNullOrWhiteSpace(x) && known.Add(x)).Select(path=>{
-            var link=Link(path);
-            return !link.Browse && (Path.GetExtension(path).ToLowerInvariant() is ".lnk" or ".url" or ".appref-ms")
-                ? link with {Name=Path.GetFileNameWithoutExtension(path)} : link;
+        var added=files.Where(x=>!string.IsNullOrWhiteSpace(x) && !known.Contains(x)).Select(StoredShortcut.Keep).Where(known.Add).Select(path=>{
+            return NewLink(path,clean);
         }).ToList();
         if(added.Count==0)return false;
         target.InsertRange(Math.Clamp(index,0,target.Count),added);
@@ -103,9 +103,14 @@ sealed partial class Strip
         e.Effects=DragDropEffects.None;
         EndHover();
         if(effect==DragDropEffects.None || !Access.Check())return;
-        if(effect==DragDropEffects.Move && drag is { } d)
+        if(effect==DragDropEffects.Copy && drag is { } copy && e.Data.GetDataPresent(copy.key))
         {
-            if(Contains(d.link,target) || (d.link==destination && d.source==parent))return;
+            if(Contains(copy.link,target) || target==b.Pins && copy.link.Children!=null)return;
+            target.Insert(Math.Clamp(index,0,target.Count),Duplicate(copy.link));
+        }
+        else if(effect==DragDropEffects.Move && drag is { } d)
+        {
+            if((target==b.Pins && d.link.Children!=null) || Contains(d.link,target) || (d.link==destination && d.source==parent))return;
             int old=d.source.IndexOf(d.link);
             if(old<0)return;
             d.source.RemoveAt(old);
@@ -113,7 +118,7 @@ sealed partial class Strip
             target.Insert(Math.Clamp(index,0,target.Count),d.link);
             if(d.save!=persist)d.save?.Invoke();
         }
-        else if(e.Data.GetData(DataFormats.FileDrop) is not string[] paths || !InsertFiles(target,index,paths))return;
+        else if(e.Data.GetData(DataFormats.FileDrop) is not string[] paths || !InsertFiles(target,index,paths,l.Menu.Clean))return;
         persist?.Invoke();
         e.Effects=effect;
         Program.SaveLater();
@@ -127,11 +132,12 @@ sealed class StableMenuItem(Layout layout) : MenuItem
     bool waiting;
     protected override void OnMouseEnter(MouseEventArgs e)
     {
-        if(ItemsControl.ItemsControlFromItemContainer(this) is { } owner &&
-            owner.Items.OfType<MenuItem>().Any(other=>other!=this && other.IsSubmenuOpen))
+        bool switching = ItemsControl.ItemsControlFromItemContainer(this) is { } owner &&
+            owner.Items.OfType<MenuItem>().Any(other=>other!=this && other.IsSubmenuOpen);
+        if(switching || HasItems && layout.Menu.OpenDelay>0)
         {
             waiting=true;
-            pending=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(Math.Clamp(layout.MenuSwitchDelay,100,3000))};
+            pending=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(Math.Clamp(switching?layout.MenuSwitchDelay:layout.Menu.OpenDelay,1,3000))};
             pending.Tick+=(_,_)=>{
                 CancelDelay();
                 if(!IsVisible || !IsMouseOver)return;

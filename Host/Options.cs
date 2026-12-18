@@ -86,6 +86,8 @@ public partial class Editor
     {
         "Zegar" => 5,
         "Dyski" => 6,
+        "NetSpeedTray" => 18,
+        "Muzyka" => 19,
         "Grupy" or "Skróty" or "Miejsca" => 4,
         _ => 3
     };
@@ -116,11 +118,12 @@ public partial class Editor
         box.Header = title;
     }
 
-    void Plugins()
+    void Plugins(string? only=null)
     {
         Hint(UiText.Get("Zaznacz elementy widoczne na pasku. Strzałki zmieniają ich kolejność. Rozwiń nazwę, aby dostosować ustawienia."));
         foreach (string id in l.Order)
         {
+            if(only!=null && id!=only)continue;
             bool dll = Program.Types.ContainsKey(id);
             if (!dll && id is not ("Miejsca" or "Grupy" or "Skróty")) continue;
             var plugin = dll ? Program.Plugin(id) : null;
@@ -137,6 +140,7 @@ public partial class Editor
             on.Click += (_, _) => { o.Enabled = on.IsChecked == true; if(id=="NetSpeedTray" && o.Enabled) foreach(var other in draft.Bars.Where(x=>x!=l)) other.Opt(id).Enabled=false; Changed(); }; header.Children.Add(on);
             var box = new Expander { Header = plugin?.Name ?? UiText.Get(id), VerticalAlignment = VerticalAlignment.Center };
             if (id == "NetSpeedTray") AddNstInfo(box);
+            box.IsExpanded=only!=null;
             header.Children.Add(box); Body.Children.Add(header);
             int start = Body.Children.Count;
             if (dll)
@@ -156,7 +160,7 @@ public partial class Editor
                 Hint(NstNotes.Replace("\n\n", "\n"));
                 Hint(UiText.Get("Kliknij oryginalny panel prawym przyciskiem myszy, aby otworzyć menu NST. W widoku pionowym najpierw kliknij ułożone jeden pod drugim wykresy, aby pokazać oryginalny panel."));
             }
-            else Actions(Btn(UiText.Get("Więcej ustawień…"), () => { if (target == 4) group = id == "Miejsca" ? -2 : -1; Nav.SelectedIndex = target == 3 ? 0 : target; }));
+            else if(only==null) Actions(Btn(UiText.Get("Więcej ustawień…"), () => { if (target == 4) group = id == "Miejsca" ? -2 : -1; Navigate(target == 3 ? 0 : target); }));
             var content = new StackPanel { Margin = new Thickness(0, 8, 0, 10) };
             while (Body.Children.Count > start) { var item = Body.Children[start]; Body.Children.RemoveAt(start); content.Children.Add(item); }
             box.Content = content;

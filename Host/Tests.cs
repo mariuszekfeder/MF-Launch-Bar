@@ -38,6 +38,18 @@ static class Tests
         string report = Path.Combine(output, "test.txt");
         void Check(bool ok, string msg) { if (!ok) throw new Exception(msg); File.AppendAllText(report, msg + " OK\n"); }
         File.WriteAllText(report, "");
+        if(Environment.GetEnvironmentVariable("MFLB_PROFILE_CHECK") is string testProfile)
+        {
+            var real=Profile.Read(testProfile);
+            var cloned=Profile.Parse(JsonSerializer.Serialize(real));
+            foreach(var layout in cloned.Bars)
+            {
+                Program.Init(layout);
+                using var renderer=new Strip(layout,true);
+                foreach(var group in layout.Bar.Groups)renderer.Group(group);
+            }
+            Check(real.Bars.Count==cloned.Bars.Count && real.Bars.SelectMany(x=>x.Bar.Groups).Count()==cloned.Bars.SelectMany(x=>x.Bar.Groups).Count(),"Profil użytkownika 2.4.2");
+        }
         var languageProfile = Profile.Parse("""{"Bars":[{"Name":"Mój pasek"}]}""");
         Check(languageProfile.InterfaceLanguage == null && languageProfile.Bars[0].Name == "Mój pasek",
             "Profil 2.3 zachowuje nazwę i wybiera język systemu");
@@ -71,7 +83,12 @@ static class Tests
             Check(icon.Width>0 && embedded!=null && FileVersionInfo.GetVersionInfo(Environment.ProcessPath!).ProductName=="MF Launch Bar","MF Launch Bar · ikona EXE i zasobnika");
         var fixture = Directory.CreateDirectory(Path.Combine(Program.Home, "Test TLB")).FullName;
         Directory.CreateDirectory(Path.Combine(fixture, "Radio"));
-        File.WriteAllText(Path.Combine(fixture, "Odtwarzacz.lnk"), "");
+        dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")!)!;
+        dynamic shortcut = shell.CreateShortcut(Path.Combine(fixture, "Odtwarzacz.lnk"));
+        shortcut.TargetPath = Environment.ProcessPath!;
+        shortcut.Arguments = "--test-link";
+        shortcut.WorkingDirectory = fixture;
+        shortcut.Save();
         File.WriteAllText(Path.Combine(fixture, "setup.ini"), "");
         File.WriteAllText(Path.Combine(fixture, "tlbdata.xml"), """<tlbdata><folder><layout><item name="Radio"/></layout></folder></tlbdata>""");
         var discovered=LocalPrograms.Discover([fixture,fixture]);
@@ -257,6 +274,34 @@ static class Tests
             Check(popup.Items[0] is MenuItem mi && mi.FontFamily.Source=="Georgia" && mi.FontSize==20 && mi.FontWeight==FontWeights.Bold,"Czcionka grupy w menu");
             Render(popup,"kolumny");
         }
+        Check(Strip.CleanName("Example.exe — skrót .lnk")=="Example" && Strip.CleanName("App - Shortcut.lnk")=="App","Nazwy skrótów PL i EN");
+        var clonedTree=Strip.Duplicate(nested);
+        Check(clonedTree.BarId!=nested.BarId && clonedTree.Children![0].BarId!=nested.Children![0].BarId,"Niezależna kopia podmenu");
+        var linkWindow=new LinkDialog(nested.Children![0],0){ShowInTaskbar=false,ShowActivated=false,WindowStartupLocation=WindowStartupLocation.Manual,Left=-12000,Top=-12000};
+        linkWindow.Show();Wait(100);
+        var tabs=((DockPanel)linkWindow.Content).Children.OfType<TabControl>().Single();
+        Check(tabs.Items.Count==7,"Siedem zakładek właściwości");
+        for(int index=0;index<tabs.Items.Count;index++){tabs.SelectedIndex=index;Wait(30);}
+        linkWindow.Close();
+        var custom=Profile.Clone(treeProfile);
+        custom.Bars[0].Menu.Commands=["remove","copy"];
+        using(var model=new Strip(custom.Bars[0],true))
+        {
+            var commands=new ContextMenu();
+            model.FileActions(commands,nested.Children[0],nested.Children,null);
+            Check(commands.Items.Count==2 && ((MenuItem)commands.Items[1]).Header.ToString()=="Kopiuj","Własny układ menu PPM");
+        }
+        Check(Strip.TargetPath(Path.Combine(fixture,"Odtwarzacz.lnk"),out var parameters)==Environment.ProcessPath && parameters=="--test-link","Odczyt celu i argumentów LNK");
+        var searchLayout=Profile.Clone(treeProfile.Bars[0]);
+        searchLayout.Bar.Groups[0].Folders[0].Children![0]=new FolderLink("Revo Test",Program.Home);
+        using(var model=new Strip(searchLayout,true))
+        {
+            var result=model.Group(searchLayout.Bar.Groups[0]);
+            var keyboard=InputManager.Current.PrimaryKeyboardDevice;
+            result.RaiseEvent(new TextCompositionEventArgs(keyboard,new TextComposition(InputManager.Current,result,"rev")){
+                RoutedEvent=TextCompositionManager.PreviewTextInputEvent});
+            Check(result.Items.Count==2 && ((MenuItem)result.Items[1]).Header.ToString()!.Contains("Revo Test"),"Szukanie w podmenu");
+        }
         var savedProfile = Program.Current;
         var targetBar = new Layout { Name="Drugi pasek", Order=["Dyski","Zegar"] };
         targetBar.Opt("Dyski").Enabled=targetBar.Opt("Zegar").Enabled=true;
@@ -319,11 +364,18 @@ static class Tests
             Check(SendFile(dropRadio,UIElement.DragOverEvent).Effects==DragDropEffects.Link,"Przeciąganie z pulpitu bez przenoszenia pliku");
             Check(SendFile(dropRadio,UIElement.DropEvent).Handled &&
                 folders[0].Children is {Count:2} added && added[1].Name=="Odtwarzacz" &&
-                added[1].Path==samplePath && TlbImport.Read(radio.Path).Count==1 &&
+                added[1].Path!=samplePath && File.Exists(added[1].Path) && TlbImport.Read(radio.Path).Count==1 &&
                 File.Exists(samplePath),"Upuszczenie na podmenu TLB bez duplikatów i zmian na dysku");
             var localMenu=model.Group(group);
             Check(SendFile((MenuItem)localMenu.Items[0],UIElement.DropEvent).Effects==DragDropEffects.None &&
                 folders[0].Children?.Count==2,"Powtórne upuszczenie w lokalnym podmenu");
+            var storedPath = folders[0].Children![1].Path;
+            File.Delete(samplePath);
+            dynamic savedLink = shell.CreateShortcut(storedPath);
+            Check(File.Exists(storedPath) && savedLink.TargetPath == Environment.ProcessPath &&
+                savedLink.Arguments == "--test-link" && savedLink.WorkingDirectory == fixture,
+                "Cel, parametry i katalog skrótu po usunięciu oryginału");
+            File.Copy(storedPath, samplePath);
             folders[0]=radio;
             var opened=model.Group(edited.Bars[0].Bar.Groups[0]);
             opened.Placement=System.Windows.Controls.Primitives.PlacementMode.AbsolutePoint;
@@ -336,10 +388,14 @@ static class Tests
                 RoutedEvent=UIElement.PreviewMouseRightButtonUpEvent,Source=stationItem.Icon};
             stationItem.RaiseEvent(rightClick);
             Wait(130);
-            Check(model.ActiveActions?.IsOpen==true && !opened.IsOpen,$"PPM na ikonie programu w podmenu (obsłużono {rightClick.Handled}, akcje {model.ActiveActions?.IsOpen}, grupa {opened.IsOpen})");
+            Check(model.ActiveActions==stationItem && stationItem.IsSubmenuOpen && opened.IsOpen && radioItem.IsSubmenuOpen && stationItem.Items.OfType<TextBlock>().Any(x=>x.Text==station.Name),$"PPM na ikonie programu w podmenu (obsłużono {rightClick.Handled}, akcje {model.ActiveActions?.IsSubmenuOpen}, grupa {opened.IsOpen})");
             var commands=model.ActiveActions!;
             var unpin=commands.Items.OfType<MenuItem>().Single(x=>x.Header.ToString()=="Odepnij skrót");
-            commands.IsOpen=false;
+            commands.IsSubmenuOpen=false;
+            Wait(100);
+            Check(!stationItem.HasItems && model.ActiveActions==null && opened.IsOpen && radioItem.IsSubmenuOpen,
+                "Powrót do grupy po zamknięciu poleceń");
+            opened.IsOpen=false;
             unpin.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent,unpin));
             Check(Profile.Read(Program.FileName).Bars[0].Bar.Groups[0].Folders[0].Children?.Count==0 &&
                 File.Exists(station.Path),"PPM · odpięcie w podmenu bez usuwania pliku");
@@ -449,15 +505,15 @@ static class Tests
         Check(palette.RGB[0].Text == "208" && palette.RGB[1].Text == "48" && palette.RGB[2].Text == "135", "HEX na RGB");
         palette.RGB[1].Text = "200";
         Check(palette.Hex.Text == "#D0C887" && Palette.ConvertHSV(120, 1, 1) == 0x00ff00, "RGB i HSV");
-        editor.Nav.SelectedIndex = 4;
+        editor.Navigate(4);
         editor.Body.Children.OfType<DockPanel>().SelectMany(d=>d.Children.OfType<ComboBox>()).First().SelectedIndex=2;
         Wait(350);
         Check(editor.Body.Children.OfType<WrapPanel>().SelectMany(w=>w.Children.OfType<Button>()).Any(b=>b.Content?.ToString()?.Contains("Zmień czcionkę")==true),"Przycisk wyboru czcionki grupy");
         Render((FrameworkElement)editor.Content,"czcionka-grupy");
-        editor.Nav.SelectedIndex = 1;
+        editor.Navigate(1);
         for (int i = 0; i < 9; i++)
         {
-            editor.Nav.SelectedIndex = i; Wait(330);
+            editor.Navigate(i); Wait(330);
             if(i==3)
             {
                 var nstBox=editor.Body.Children.OfType<DockPanel>().SelectMany(d=>d.Children.OfType<Expander>())
@@ -471,7 +527,8 @@ static class Tests
             if (i == 0 || i == 3 || i == 2 || i == 7) Render((FrameworkElement)editor.Content, "opcje" + i);
         }
         Check(editor.Body.Children.OfType<CheckBox>().Any(c=>c.Content.ToString()!.Contains("po zalogowaniu")),"Opcja autostartu");
-        editor.Nav.SelectedIndex=1; Wait(330);
+        for(int page=9;page<editor.Nav.Items.Count;page++){editor.Navigate(page);Wait(60);Check(editor.Body.Children.Count>0,"Ustawienia "+editor.Heading.Text);}
+        editor.Navigate(1); Wait(330);
         var handleRow=editor.Body.Children.OfType<DockPanel>().SelectMany(d=>d.Children.OfType<DockPanel>())
             .Single(d=>d.Children.OfType<Border>().Any(b=>b.Child is Border));
         var previewHandle=handleRow.Children.OfType<Border>().Single();
@@ -489,7 +546,7 @@ static class Tests
         var checkedProfile = Profile.Read(Program.FileName);
         Check(checkedProfile.Bars.Count == 2 && checkedProfile.Bars[0].Background == 0x143497 && !checkedProfile.Bars[0].Bar.SkinBar, "Kolor i dwa paski po zapisie");
         for (int i = 0; i < 8; i++) { var fast = new Strip(l, true); fast.Dispose(); Wait(12); }
-        Check(editor.Nav.Items.Count==9, "9 zakładek");
+        Check(editor.Nav.Items.Count>=16, "Strony ustawień 2.5");
         foreach (var o in l.Modules.Values) o.Enabled = true;
         l.Bar.Groups.Add(new FolderGroup("Test", [new FolderLink("Folder", Program.Home, true)]));
         l.Bar.Pins.Add(new FolderLink("Program", Environment.ProcessPath!));
@@ -509,6 +566,15 @@ static class Tests
             var w = new BarWindow(l, false) { ShowActivated = false, ShowInTaskbar = false };
             l.Delay = 500; w.Show(); Wait(edge == 1 ? 3400 : 320); if (edge == 1) Check(w.ActualHeight <= 5, "Autoukrywanie"); Check(w.ActualWidth > 2 && w.ActualHeight > 2, "Krawędź " + edge); w.Close();
         }
+        var undoProfile=new Profile{Hotkey=false};
+        undoProfile.Bars[0].Bar.ReserveSpace=false;
+        undoProfile.Bars[0].Bar.Groups.Add(Profile.Clone(tree));
+        undoProfile.Save(Program.FileName);
+        Program.Current=Profile.Clone(undoProfile);
+        Program.Current.Bars[0].Bar.Groups.Clear();
+        Program.Current.Save(Program.FileName);
+        Program.Undo();
+        Check(Profile.Read(Program.FileName).Bars[0].Bar.Groups.Single().Folders[0].Children!.Count==1,"Cofnięcie usunięcia grupy z podmenu");
         Check(!File.Exists(Path.Combine(Program.Home, "Logi", "pasek.log")), "Brak wyjątków");
         return 0;
     }

@@ -29,6 +29,16 @@ public sealed record DriveSpace(string Root, long Free, long Total, bool Removab
 public sealed record LabelFont(string Name, float Points, System.Drawing.FontStyle Style);
 public sealed record FolderLink(string Name, string Path, bool Browse = false, string? Arguments = null, byte[]? IconPng = null, bool Tlb = false)
 {
+    public string? WorkingFolder {get;init;}
+    public string? Description {get;init;}
+    public string? Tip {get;init;}
+    public int TipDelay {get;init;} = -1;
+    public bool Elevated {get;init;}
+    public int LeftAction {get;init;} = 1;
+    public int MiddleAction {get;init;}
+    public int DoubleAction {get;init;}
+    public int Spacer {get;init;}
+    public int ViewMode {get;init;}
     public List<FolderLink>? Children {get;init;}
     public bool Divider {get;init;}
     public bool VerticalLine {get;init;}
@@ -46,6 +56,7 @@ public sealed record FolderLink(string Name, string Path, bool Browse = false, s
 public sealed record FolderGroup(string Name, List<FolderLink> Folders, bool ShowName = true, byte[]? IconPng = null)
 {
     public int Columns {get;init;}=1;
+    public int ViewMode {get;init;}
     public bool IconOnly {get;init;}
     public int Size {get;init;}
     public int? Background {get;init;}

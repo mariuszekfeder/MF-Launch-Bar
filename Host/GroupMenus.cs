@@ -89,7 +89,8 @@ sealed partial class Strip
                 section=[];
                 var members=section;
                 var title=link.Name;
-                if(link.Collapsible)
+                if(link.Spacer>0) entry=new Border{Height=Math.Clamp(link.Spacer,1,200)};
+                else if(link.Collapsible)
                 {
                     bool folded=false;
                     var item=new MenuItem{Header="−  "+title,StaysOpenOnClick=true};
@@ -101,8 +102,14 @@ sealed partial class Strip
                     };
                     entry=item;
                 }
-                else entry=new Border{BorderBrush=Paint(group.Ink??MenuInk(l)),BorderThickness=link.VerticalLine?new Thickness(2,0,0,0):new Thickness(0,1,0,0),Margin=new Thickness(4),MinHeight=link.VerticalLine?16:2,
+                else entry=new Border{BorderBrush=Paint(group.Ink??MenuInk(l)),BorderThickness=link.VerticalLine?new Thickness(Math.Clamp(l.Menu.Line,1,8),0,0,0):new Thickness(0,Math.Clamp(l.Menu.Line,1,8),0,0),Margin=new Thickness(4),MinHeight=link.VerticalLine?16:2,
                     Child=title.Length==0?null:new TextBlock{Text=title,Margin=new Thickness(6,2,6,2),FontWeight=FontWeights.Bold,Foreground=Paint(group.Ink??MenuInk(l))}};
+                if(link.Collapsible)
+                {
+                    var commands=Menu();
+                    Add(commands,T("Uruchom sekcję","Run section"),()=>RunMany(links.Skip(links.IndexOf(link)+1).TakeWhile(x=>!x.Divider)));
+                    entry.ContextMenu=commands;
+                }
                 menu.Items.Add(entry);
             }
             else
@@ -126,7 +133,17 @@ sealed partial class Strip
                     if(link.Size>0)image.Width=image.Height=Math.Clamp(link.Size,12,96);
                     if(link.States!=null)Sprite(image,item,link.States);
                 }
-                if(link.IconOnly || group.IconOnly){item.Header=null;item.ToolTip=link.Name;}
+                int mode=link.ViewMode==0?group.ViewMode:link.ViewMode;
+                if(mode==3)
+                {
+                    Thumbnail(item,link);
+                    item.SubmenuOpened+=(_,e)=>{
+                        if(e.OriginalSource!=item || ActiveActions==item || link.Children!=null)return;
+                        foreach(var child in item.Items.OfType<MenuItem>())
+                            if(child.DataContext is FolderLink file)Thumbnail(child,file);
+                    };
+                }
+                if(mode==2 || mode==0 && (link.IconOnly || group.IconOnly)){item.Header=null;if(l.Tips && item.ToolTip==null)item.ToolTip=link.Name;}
                 section.Add(item);
                 
             }
@@ -149,11 +166,11 @@ sealed partial class Strip
         item.PreviewMouseLeftButtonDown+=(_,e)=>{start=new Rect(item.RenderSize).Contains(e.GetPosition(item))?e.GetPosition(item):null;};
         item.PreviewMouseLeftButtonUp+=(_,_)=>start=null;
         item.PreviewMouseMove+=(_,e)=>{
-            if(start==null || e.LeftButton!=MouseButtonState.Pressed || (e.GetPosition(item)-start.Value).Length<7)return;
+            if(l.Menu.Locked || start==null || e.LeftButton!=MouseButtonState.Pressed || (e.GetPosition(item)-start.Value).Length<7)return;
             start=null;
             string key="MF."+Guid.NewGuid().ToString("N");
             drag=(list,link,key,save);
-            try{DragDrop.DoDragDrop(item,new DataObject(key,key),DragDropEffects.Move);}
+            try{DragDrop.DoDragDrop(item,new DataObject(key,key),DragDropEffects.Move|DragDropEffects.Copy);}
             finally{drag=null;}
         };
         AcceptDrag(item,()=>{
@@ -172,9 +189,11 @@ sealed partial class Strip
             else DropHere(e,list,list.IndexOf(link)+(e.GetPosition(item).Y>item.ActualHeight/2?1:0),save);
         };
     }
+    event Action? RefreshFloating;
     void FloatMenu(FolderGroup group)
     {
         var frame=Frame(l,true);
+        var displayed=JsonSerializer.Serialize(group);
         var panel=new DockPanel{Margin=new Thickness(10)};
         var caption=new DockPanel{Background=Paint(0x163450)};
         DockPanel.SetDock(caption,Dock.Top);
@@ -187,7 +206,7 @@ sealed partial class Strip
         DockPanel.SetDock(close,Dock.Right);
         caption.Children.Add(close);caption.Children.Add(top);
         var name=new TextBlock{Text=group.Name,Foreground=Brushes.White,Margin=new Thickness(8),FontWeight=FontWeights.SemiBold};
-        name.MouseLeftButtonDown+=(_,_)=>win.DragMove();
+        DockMenu(win,name,caption);
         caption.Children.Add(name);
         panel.Children.Add(caption);
         var menu=new Menu{Background=Brushes.Transparent,Foreground=Paint(MenuInk(l))};
@@ -196,6 +215,21 @@ sealed partial class Strip
         frame.Children.Add(panel);
         var owner=Window.GetWindow(View);
         if(owner!=null)win.Owner=owner;
+        void Refresh()
+        {
+            var current=b.Groups.FirstOrDefault(x=>x.BarId==group.BarId);
+            if(current==null){win.Close();return;}
+            string state=JsonSerializer.Serialize(current);
+            if(displayed==state && current==group)return;
+            displayed=state;
+            group=current;
+            name.Text=win.Title=current.Name;
+            var fresh=new Menu{Background=Brushes.Transparent,Foreground=Paint(MenuInk(l))};
+            Entries(fresh,group.Folders,group);
+            ((ScrollViewer)panel.Children[1]).Content=fresh;
+        }
+        RefreshFloating+=Refresh;
+        win.Closed+=(_,_)=>RefreshFloating-=Refresh;
         win.Show();
     }
 }

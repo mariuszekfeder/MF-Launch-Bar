@@ -1,20 +1,25 @@
-# MF Launch Bar 2.4
+# MF Launch Bar 2.5
 
-Pasek skrótów dla Windows x64 z polskim interfejsem, zegarem, wskaźnikami wolnego miejsca, grupami programów i obsługą skórek.
+Pasek skrótów dla Windows x64 z polskim i angielskim interfejsem, zegarem, wskaźnikami wolnego miejsca, grupami programów i obsługą skórek.
 
-Przygotowali **Mariusz MF i ChatGPT (Astra 6.3) · Codex**. Kod źródłowy MF Launch Bar 2.4 udostępniono na [licencji MIT](LICENSE). NetSpeedTray i AIMP to osobne, opcjonalne programy. Nie są częścią tego repozytorium.
+Przygotowali **Mariusz MF i ChatGPT (Astra 6.3) · Codex**. Kod źródłowy MF Launch Bar 2.5 udostępniono na [licencji MIT](LICENSE). NetSpeedTray i AIMP to osobne, opcjonalne programy. Nie są częścią tego repozytorium.
 
 [![MF Launch Bar 2.3 na pulpicie Windows 11](Galeria/2.3/Pulpit.png)](Galeria/2.3/Pulpit.png)
 
 ## Pobierz program dla Windows x64
 
+**Nowości w 2.5** · Po przypięciu skrótu możesz usunąć jego oryginał z pulpitu. Po kliknięciu prawym przyciskiem myszy wybrana pozycja pozostaje widoczna. Możesz wyszukiwać w grupach, edytować właściwości i sprawdzać niedziałające skróty.
+
+[Zmiany i poprawki](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/tag/v2.5) · [Kod źródłowy MIT](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.5/MF-Launch-Bar-2.5-source-MIT.zip) · [English](README.md)
+
 | Wersja | Z .NET | Wymaga .NET Desktop Runtime 10 x64 |
 | --- | --- | --- |
+| [2.5](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/tag/v2.5) | [MF Launch Bar 2.5](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.5/MF-Launch-Bar-2.5-win-x64.zip) | [Lite 2.5](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.5/MF-Launch-Bar-2.5-Lite-win-x64.zip) |
 | [2.4](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/tag/v2.4) | [MF Launch Bar 2.4](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.4/MF-Launch-Bar-2.4-win-x64.zip) | [Lite 2.4](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.4/MF-Launch-Bar-2.4-Lite-win-x64.zip) |
 | [2.3](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/tag/v2.3) | [MF Launch Bar 2.3](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.3/MF-Launch-Bar-2.3-win-x64.zip) | [Lite 2.3](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.3/MF-Launch-Bar-2.3-Lite-win-x64.zip) |
 | [2.0](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/tag/v2.3) | [MF Launch Bar 2.0](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.3/MF-Launch-Bar-2.0-win-x64.zip) | [Lite 2.0](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.3/MF-Launch-Bar-2.0-Lite-win-x64.zip) |
 
-Wersja 2.4 oferuje język polski i angielski. [Wszystkie wydania](https://github.com/mariuszekfeder/MF-Launch-Bar/releases) · [Kod 2.3 na licencji MIT](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.3/MF-Launch-Bar-2.3-source-MIT.zip)
+Wersja 2.5 oferuje język polski i angielski. [Wszystkie wydania](https://github.com/mariuszekfeder/MF-Launch-Bar/releases) · [Kod 2.3 na licencji MIT](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.3/MF-Launch-Bar-2.3-source-MIT.zip)
 
 ## Zrzuty ekranu
 
@@ -131,6 +136,7 @@ Pasek zapamiętuje ścieżkę skrótu. Pozostaw oryginalny plik na miejscu. Przy
 
 ## Język interfejsu / Interface language
 
-MF Launch Bar 2.4 ma interfejs polski i angielski. Wybierz **Ustawienia → Ogólne → Język**, zapisz ustawienia i uruchom program ponownie. Domyślna opcja używa polskiego w polskim systemie Windows i angielskiego w pozostałych systemach. Nazwy skrótów i grup zapisane w profilu pozostają w języku użytkownika. Okna systemowe i osobne aplikacje, takie jak NetSpeedTray, stosują własne ustawienia języka.
+MF Launch Bar 2.5 ma interfejs polski i angielski. Wybierz **Ustawienia → Ogólne → Język**, zapisz ustawienia i uruchom program ponownie. Domyślna opcja używa polskiego w polskim systemie Windows i angielskiego w pozostałych systemach. Nazwy skrótów i grup zapisane w profilu pozostają w języku użytkownika. Okna systemowe i osobne aplikacje, takie jak NetSpeedTray, stosują własne ustawienia języka.
 
-MF Launch Bar 2.4 supports Polish and English. Choose **Settings → General → Language**, save, and restart the app. By default the app uses Polish on Polish Windows and English elsewhere. Shortcut and group names come from your profile. Windows dialogs and standalone applications such as NetSpeedTray use their own language settings.
+MF Launch Bar 2.5 supports Polish and English. Choose **Settings → General → Language**, save, and restart the app. By default the app uses Polish on Polish Windows and English elsewhere. Shortcut and group names come from your profile. Windows dialogs and standalone applications such as NetSpeedTray use their own language settings.
+

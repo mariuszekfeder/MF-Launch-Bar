@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
@@ -497,8 +497,8 @@
   <data name="NST · uruchom NetSpeedTray" xml:space="preserve">
     <value>NST · start NetSpeedTray</value>
   </data>
-  <data name="O programie · MF Launch Bar 2.4" xml:space="preserve">
-    <value>About MF Launch Bar 2.4</value>
+  <data name="O programie · MF Launch Bar 2.5" xml:space="preserve">
+    <value>About MF Launch Bar 2.5</value>
   </data>
   <data name="Obsługa" xml:space="preserve">
     <value>Controls</value>
@@ -1022,8 +1022,8 @@
   <data name="Wczytuj tylko zaufane profile. Rozpakować skróty i grafiki do nowego folderu w katalogu „Profile”? Pliki pozostaną tam również po anulowaniu zmian." xml:space="preserve">
     <value>Load only trusted profiles. Extract shortcuts and images to a new folder under Profiles? Files remain there even if you cancel.</value>
   </data>
-  <data name="WERSJA  2.4" xml:space="preserve">
-    <value>VERSION  2.4</value>
+  <data name="WERSJA  2.5" xml:space="preserve">
+    <value>VERSION  2.5</value>
   </data>
   <data name="Widoczne w aplikacjach" xml:space="preserve">
     <value>Show for applications</value>

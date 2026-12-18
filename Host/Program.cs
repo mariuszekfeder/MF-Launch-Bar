@@ -14,6 +14,7 @@ global using System.Text.Json;
 global using System.Diagnostics;
 global using Forms = System.Windows.Forms;
 global using static UI;
+global using static UiText;
 
 public class Layout
 {
@@ -26,6 +27,7 @@ public class Layout
     public byte[]? PlacesIcon { get; set; }
     public bool Animate { get; set; } = true;
     public int Delay { get; set; } = 1600;
+    public MenuPreferences Menu { get; set; } = new();
     public int MenuHoverDelay { get; set; } = 400;
     public int MenuSwitchDelay { get; set; } = 850;
     public string MenuFont { get; set; } = "Segoe UI";
@@ -117,11 +119,11 @@ public class Profile
                 foreach(var group in b.Groups) Map(group.Folders,resolve);
             }
             if (l.Edge is < 0 or > 3 || b?.Clock == null || b.Disks?.Rules == null || b.Groups == null || b.Pins == null ||
-                l.Modules == null || l.SideOrder == null || l.ItemOrder == null || l.Order == null || l.Looks == null || b.Skins == null || b.Appearances == null ||
+                l.Menu?.Commands == null || l.Modules == null || l.SideOrder == null || l.ItemOrder == null || l.Order == null || l.Looks == null || b.Skins == null || b.Appearances == null ||
                 l.Modules.Values.Any(v => v?.Values == null) || b.Groups.Any(g => g?.Folders == null) ||
                 b.Pins.Any(x=>x.Children!=null))
                 throw new InvalidDataException(UiText.Get("Niepoprawny profil."));
-            FolderLink Validate(FolderLink x) => !string.IsNullOrEmpty(x.Path) && Path.IsPathFullyQualified(x.Path) ? x : throw new InvalidDataException(UiText.Get("Nieprawidłowa ścieżka skrótu."));
+            FolderLink Validate(FolderLink x) => !string.IsNullOrEmpty(x.Path) && Strip.ValidPath(x.Path) ? x : throw new InvalidDataException(UiText.Get("Nieprawidłowa ścieżka skrótu."));
             Map(b.Pins,Validate);
             foreach(var group in b.Groups) Map(group.Folders,Validate);
             foreach (var s in b.Skins) CheckSkin(s);
@@ -137,15 +139,19 @@ public class Profile
     }
     public void Save(string path)
     {
+        string? previous=null;
         string data=JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true });
         if (File.Exists(path) && string.Equals(Path.GetFullPath(path),Path.GetFullPath(Program.FileName),StringComparison.OrdinalIgnoreCase))
         {
-            if(File.ReadAllText(path)==data) return;
+            previous = File.ReadAllText(path);
+            if(previous==data) return;
+
             if(Program.Current.AutoBackup) File.Copy(path,BackupPath("Automatyczna"));
         }
         string temp = path + ".tmp";
         File.WriteAllText(temp,data);
         File.Move(temp, path, true);
+        if(previous!=null)Program.Remember(previous);
     }
     public static T Clone<T>(T obj) => JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(obj))!;
 }
@@ -228,9 +234,9 @@ static class Program
             Current = File.Exists(FileName) ? Profile.Read(FileName) : new();
             UiText.Configure(Current.InterfaceLanguage);
             foreach (var layout in Current.Bars) Init(layout);
-            if (!File.Exists(FileName)) Current.Save(FileName);
+            if (!File.Exists(FileName) || StoredShortcut.MigrateDesktop(Current)) Current.Save(FileName);
             trayIcon = TrayIcon();
-            tray = new Forms.NotifyIcon { Icon = trayIcon, Text = "MF Launch Bar 2.4", Visible = true, ContextMenuStrip = new() };
+            tray = new Forms.NotifyIcon { Icon = trayIcon, Text = "MF Launch Bar 2.5", Visible = true, ContextMenuStrip = new() };
             tray.ContextMenuStrip.Items.Add(UiText.Get("Ustawienia…"), null, (_, _) => Edit());
             tray.ContextMenuStrip.Items.Add(UiText.Get("Zamknij pasek"), null, (_, _) => Quit());
             tray.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) Edit(); };
@@ -246,6 +252,27 @@ static class Program
         }
         finally { tray?.Dispose(); trayIcon?.Dispose(); if (Testing && Home != AppContext.BaseDirectory && Path.GetFileName(Home).StartsWith("pasek2-") && Path.GetDirectoryName(Home) == Path.TrimEndingDirectorySeparator(Path.GetTempPath())) { try { Directory.Delete(Home, true); } catch (IOException) { } } }
     }
+    static readonly List<string> history = [];
+    static bool undoing;
+    public static void Remember(string json)
+    {
+        if (undoing) return;
+        history.Add(json);
+        while(history.Count>1 && (history.Count>15 || history.Sum(x=>(long)x.Length)>32L*1024*1024))
+            history.RemoveAt(0);
+    }
+    public static bool CanUndo => history.Count > 0;
+    internal static void Undo()
+    {
+        if (!CanUndo || !Access.Check() || editor != null) return;
+        undoing=true;
+        try
+        {
+            Commit(Profile.Parse(history[^1]));
+            history.RemoveAt(history.Count-1);
+        }
+        finally { undoing=false; }
+    }
     public static void Quit() { Application.Current.Shutdown(); }
     public static void Edit(Layout? l = null, int section = 0, int group = -1)
     {
@@ -260,7 +287,10 @@ static class Program
     {
         foreach(var layout in next.Bars) Init(layout);
         if(JsonSerializer.Serialize(Current)==JsonSerializer.Serialize(next)) return;
-        next.Save(FileName); Current = next; Rebuild();
+        next.Save(FileName);
+        Strip.ClearClipboard();
+        Current = next;
+        Rebuild();
     }
     public static void SaveLater()
     {

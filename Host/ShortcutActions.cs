@@ -6,6 +6,8 @@ sealed partial class Strip
     {
         bool directory=Directory.Exists(link.Path);
         bool exists=directory || File.Exists(link.Path);
+        var start=menu.Items.Count;
+        ExtraCommands(menu,link,source,save);
         void Change(bool remove)
         {
             if(source==null || !Access.Check())return;
@@ -25,13 +27,13 @@ sealed partial class Strip
             save?.Invoke();
             Program.SaveLater();
         }
-        if(source!=null)
+        if(source!=null && !l.Menu.Locked)
         {
             if(!directory && link.Children==null)
                 Add(menu,UiText.Get("Wskaż inny plik…"),()=>Change(false));
             Add(menu,link.Children!=null || directory?UiText.Get("Odepnij podmenu"):UiText.Get("Odepnij skrót"),()=>Change(true));
         }
-        if(!exists)return;
+        if(!exists){OrderCommands(menu,start);return;}
         Add(menu,UiText.Get("Pokaż w Eksploratorze"),()=>Open("explorer.exe","/select,\""+link.Path+"\""));
         Add(menu,UiText.Get("Menu systemowe Windows…"),()=>{
             var point=Forms.Cursor.Position;
@@ -43,9 +45,10 @@ sealed partial class Strip
                 finally{menus--;}
             })));
         });
+        OrderCommands(menu,start);
     }
 
-    internal ContextMenu? ActiveActions { get; private set; }
+    internal MenuItem? ActiveActions { get; private set; }
 
     void AttachActions(MenuItem item,FolderLink link,List<FolderLink>? source,Action? save)
     {
@@ -63,22 +66,49 @@ sealed partial class Strip
             if(e.Handled || !Target(e))return;
             e.Handled=true;
             var actions=Menu();
-            if(link.Children==null && (Directory.Exists(link.Path) || File.Exists(link.Path)))
-                Add(actions,UiText.Get("Otwórz"),()=>Open(link.Path,link.Arguments));
+
             FileActions(actions,link,source,save);
             if(actions.Items.Count==0)return;
-            ItemsControl? parent=item;
-            while(parent is MenuItem node)
+            if (ActiveActions == item) return;
+            if (ActiveActions is { } previous) previous.IsSubmenuOpen = false;
+
+            // Keep the command list in the same WPF menu and mouse capture.
+            item.IsSubmenuOpen = false;
+            var original = item.Items.Cast<object>().ToArray();
+            var background = item.Background;
+            var padding = item.Padding;
+            var frame = item.Tag;
+            item.Items.Clear();
+            ActiveActions = item;
+            item.Background = Paint(l.Highlight);
+            item.Padding = MenuInsets(null);
+            item.Tag = MenuFrame(null, () => item.IsSubmenuOpen = false);
+            item.Items.Add(new TextBlock {
+                Text = link.Name, ToolTip = link.Name, MaxWidth = 350,
+                TextTrimming = TextTrimming.CharacterEllipsis, FontWeight = FontWeights.Bold,
+                Foreground = item.Foreground, Margin = new Thickness(7, 5, 7, 5)
+            });
+            item.Items.Add(new Separator());
+            var commands = actions.Items.Cast<object>().ToArray();
+            actions.Items.Clear();
+            foreach (var command in commands) item.Items.Add(command);
+
+            void Restore(object sender, RoutedEventArgs args)
             {
-                parent=ItemsControl.ItemsControlFromItemContainer(node);
-                node.IsSubmenuOpen=false;
+                if (args.OriginalSource != item) return;
+                item.SubmenuClosed -= Restore;
+                item.Unloaded -= Restore;
+                item.Items.Clear();
+                foreach (var entry in original) item.Items.Add(entry);
+                item.Background = background;
+                item.Padding = padding;
+                item.Tag = frame;
+                if (ActiveActions == item) ActiveActions = null;
             }
-            if(parent is ContextMenu root)root.IsOpen=false;
-            ActiveActions=actions;
-            actions.Closed+=(_,_)=>{if(ActiveActions==actions)ActiveActions=null;};
-            actions.Placement=PlacementMode.MousePoint;
-            if(View.IsLoaded)actions.PlacementTarget=View;
-            View.Dispatcher.BeginInvoke(DispatcherPriority.Background,new Action(()=>actions.IsOpen=true));
+            item.SubmenuClosed += Restore;
+            item.Unloaded += Restore;
+            item.Focus();
+            item.IsSubmenuOpen = true;
         };
     }
 }

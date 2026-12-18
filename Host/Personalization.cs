@@ -3,7 +3,7 @@ using Microsoft.Win32;
 public partial class Editor
 {
     readonly List<string> branch=[];
-    static byte[]? SelectPicture(bool states)
+    internal static byte[]? SelectPicture(bool states)
     {
         var dialog=new OpenFileDialog{Filter="PNG|*.png"};
         if(dialog.ShowDialog()!=true)return null;
@@ -39,7 +39,8 @@ public partial class Editor
     {
         var g=original;
         Choose(UiText.Get("Kolumny menu"),[UiText.Get("Automatycznie według podziałów"),"2","3","4","5","6"],g.Columns-1,v=>change(x=>x with{Columns=v+1}));
-        Toggle(UiText.Get("Tylko ikony w menu"),g.IconOnly,v=>change(x=>x with{IconOnly=v}));
+        Choose(T("Widok pozycji","Item view"),[T("Mieszany","Mixed"),T("Lista","List"),Get("Tylko ikony w menu"),T("Miniatury","Thumbnails")],
+            g.IconOnly?2:g.ViewMode,v=>change(x=>x with{ViewMode=v,IconOnly=false}));
         Actions(Btn(UiText.Get("Tło menu PNG…"),()=>{if(SelectPicture(false) is byte[] data){change(x=>x with{Wallpaper=data});RefreshPage();}}),
             Btn(UiText.Get("Usuń tło menu"),()=>{change(x=>x with{Wallpaper=null});RefreshPage();}));
         VisualOptions(g.Size,g.Background,g.Ink,g.Typeface,g.Font,g.States,g.Apps,
@@ -48,7 +49,7 @@ public partial class Editor
     }
     void CustomizeLink(FolderLink item,Action<Func<FolderLink,FolderLink>> change)
     {
-        Toggle(UiText.Get("Tylko ikona"),item.IconOnly,v=>change(x=>x with{IconOnly=v}));
+        Toggle(UiText.Get("Tylko ikona"),item.IconOnly,v=>change(x=>x with{IconOnly=v,ViewMode=v?2:1}));
         if(group>=0) Toggle(UiText.Get("Rozpocznij nową kolumnę"),item.BreakBefore,v=>change(x=>x with{BreakBefore=v}));
         VisualOptions(item.Size,item.Background,item.Ink,item.Typeface,item.Font,item.States,item.Apps,
             v=>change(x=>x with{Size=v}),v=>change(x=>x with{Background=v}),v=>change(x=>x with{Ink=v}),

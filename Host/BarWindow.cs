@@ -126,7 +126,7 @@ sealed class BarWindow : Window
         else { grip.Width=7; grip.HorizontalAlignment=end ? HorizontalAlignment.Right : HorizontalAlignment.Left; }
         double start=0, initial=0;
         double Axis()=>vertical ? Forms.Cursor.Position.Y : Forms.Cursor.Position.X;
-        grip.PreviewMouseLeftButtonDown+=(_,e)=>{if(Access.Locked && !Access.Check())e.Handled=true;};
+        grip.PreviewMouseLeftButtonDown+=(_,e)=>{if(l.Menu.Locked || Access.Locked && !Access.Check())e.Handled=true;};
         grip.DragStarted+=(_,_)=>{ start=Axis(); initial=vertical ? ActualHeight : ActualWidth; };
         grip.DragDelta+=(_,_)=>{
             double move=(Axis()-start)*(end?1:-1)*(l.Bar.Alignment==1?2:1)*96/Math.Max(96u,GetDpiForWindow(hwnd));
@@ -136,7 +136,7 @@ sealed class BarWindow : Window
             Queue();
         };
         grip.DragCompleted+=(_,_)=>Program.Current.Save(Program.FileName);
-        grip.PreviewMouseDoubleClick+=(_,e)=>{e.Handled=true; LengthSetting=0; Queue(); Program.Current.Save(Program.FileName);};
+        grip.PreviewMouseDoubleClick+=(_,e)=>{e.Handled=true; if(l.Menu.Locked)return; LengthSetting=0; Queue(); Program.Current.Save(Program.FileName);};
         strip.View.Children.Add(grip);
     }
     void Place()

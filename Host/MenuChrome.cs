@@ -66,6 +66,7 @@ sealed partial class Strip
         int side = Side(title);
         var root = new Grid { Background = Brushes.Transparent };
         var body = Frame(l, true);
+        body.Opacity = 1-Math.Clamp(l.Menu.Transparency,0,100)/100d;
         bool hasRail = skin?.Caption != null;
         body.Margin = new Thickness(hasRail ? side : 0, 0, 0, 0);
         root.Children.Add(body);

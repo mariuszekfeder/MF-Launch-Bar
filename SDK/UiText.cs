@@ -5,6 +5,7 @@ public static class UiText
 {
     static readonly ResourceManager English = new("SDK.English", typeof(UiText).Assembly);
     static bool useEnglish;
+    public static string T(string pl,string en) => useEnglish ? en : pl;
 
     public static void Configure(string? language)
     {

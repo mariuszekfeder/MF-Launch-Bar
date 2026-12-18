@@ -1,7 +1,7 @@
 using Microsoft.Win32;
 public partial class Editor
 {
-    static byte[]? PickIcon()
+    internal static byte[]? PickIcon()
     {
         var d = new OpenFileDialog { Filter = UiText.Get("Ikony i obrazy|*.ico;*.png;*.jpg;*.jpeg;*.bmp"), InitialDirectory = Path.Combine(Program.Home, "Ikony") };
         return d.ShowDialog() == true ? ImportIcon(d.FileName) : null;
@@ -15,7 +15,7 @@ public partial class Editor
         return dialog.ShowDialog()==true?dialog.FileName:null;
     }
     internal static FolderLink ReplaceFile(FolderLink item,string path) =>
-        item with{Path=path,Arguments=null,Tlb=false,Browse=false};
+        item with{Path=StoredShortcut.Keep(path),Arguments=null,Tlb=false,Browse=false};
     void Links()
     {
         group = Math.Clamp(group, -2, b.Groups.Count - 1);
@@ -84,19 +84,20 @@ public partial class Editor
             if (d.ShowDialog(this) == true) AddLink(Strip.Link(d.FolderName) with { Browse = browse });
         }
         TitleRow(UiText.Get("Dodawanie skrótów"));
+        Actions(Btn(T("+ Odstęp","+ Space"),()=>AddLink(new FolderLink("",""){Divider=true,Spacer=16})));
         if(group>=0) Actions(Btn(UiText.Get("+ Podmenu"),()=>AddLink(new FolderLink(UiText.Get("Nowe podmenu"),""){Children=[]})),
             Btn(UiText.Get("+ Sekcja"),()=>AddLink(new FolderLink(UiText.Get("Sekcja"),""){Divider=true,Collapsible=true})),
             Btn(UiText.Get("+ Separator"),()=>AddLink(new FolderLink("",""){Divider=true})),
             Btn(UiText.Get("+ Nowa kolumna"),()=>AddLink(new FolderLink("",""){Divider=true,BreakBefore=true,VerticalLine=true})));
         else Actions(Btn(UiText.Get("+ Separator paska"),()=>AddLink(new FolderLink("",""){Divider=true,VerticalLine=true})));
         Actions(Btn(UiText.Get("Wykryte programy z menu Start…"),()=>{
-            if(SelectProgram() is string path) AddLink(new FolderLink(Path.GetFileNameWithoutExtension(path),path));
+            if(SelectProgram() is string path) AddLink(new FolderLink(Path.GetFileNameWithoutExtension(path),StoredShortcut.Keep(path)));
         }));
         Actions(Btn(UiText.Get("Folder…"), () => Folder(false)), Btn(UiText.Get("Rozwijany folder…"), () => Folder(true)),
             Btn(UiText.Get("Program lub plik…"), () =>
             {
                 var d = new OpenFileDialog { Multiselect = true, DereferenceLinks = false };
-                if (d.ShowDialog(this) == true) foreach (var path in d.FileNames) AddLink(Strip.Link(path));
+                if (d.ShowDialog(this) == true) foreach (var path in d.FileNames) AddLink(Strip.NewLink(path,l.Menu.Clean));
             }));
         Hint(UiText.Get("Aby utworzyć folder na dysku, użyj funkcji Nowy folder w oknie wyboru. Usuwanie skrótów pozostawia pliki na dysku."));
         foreach (int i in Enumerable.Range(0, links.Count))
@@ -116,8 +117,9 @@ public partial class Editor
             }
             if(link.Divider)
             {
-                TitleRow(link.Name.Length==0?UiText.Get("Separator"):link.Name);
-                if(group>=0)
+                TitleRow(link.Spacer>0?T("Odstęp","Space"):link.Name.Length==0?UiText.Get("Separator"):link.Name);
+                if(link.Spacer>0)Range(T("Rozmiar w px","Size in px"),link.Spacer,1,200,n=>Update(link with{Spacer=n}));
+                if(group>=0 && link.Spacer==0)
                 {
                     TextField(UiText.Get("Nagłówek"),link.Name,v=>Update(link with{Name=v}));
                     Toggle(UiText.Get("Zwijana sekcja"),link.Collapsible,v=>Update(link with{Collapsible=v}));
@@ -149,16 +151,19 @@ public partial class Editor
                 }));
             }
             Hint(link.Path);
+            if(link.Children==null) Actions(Btn(T("Właściwości skrótu…","Shortcut properties…"),()=>{
+                if(LinkDialog.Edit(link) is {} next){Update(next);RefreshPage();}
+            }));
             if(!dir && link.Children==null)
                 Actions(Btn(UiText.Get("Wskaż inny plik…"),()=>{if(PickReplacement() is string path){Update(ReplaceFile(link,path));RefreshPage();}}),
                     Btn(UiText.Get("Odepnij skrót"),()=>{links.RemoveAt(i);RefreshPage();}));
-            if(link.Children==null && !dir && !File.Exists(link.Path))
+            if(link.Children==null && !dir && !Strip.SystemFolders.ContainsKey(link.Path) && !Strip.Web(link.Path) && !File.Exists(link.Path))
             {
                 Hint(UiText.Get("Nie znaleziono pliku na tym komputerze."));
                 Actions(Btn(UiText.Get("Znajdź zamiennik w menu Start…"),()=>{
                     if(SelectProgram(Path.GetFileNameWithoutExtension(link.Path)) is string replacement)
                     {
-                        Update(link with { Path=replacement, Browse=false, Arguments=null, Tlb=false });
+                        Update(ReplaceFile(link,replacement));
                         RefreshPage();
                     }
                 }));

@@ -56,9 +56,9 @@ sealed partial class Strip : IDisposable
         {
             "Dyski" => b.Disks,
             "Zegar" => new { b.Clock, b.Seconds, b.Accent },
-            "Miejsca" => new { l.PlacesLabel, l.PlacesFont, l.PlacesIcon, l.PlacesName, b.FolderIconSize, l.Tips },
-            "Grupy" => new { b.Groups, b.FolderIconSize, l.Tips },
-            "Skróty" => new { b.Pins, b.FolderIconSize, b.ProgramIconSize, b.ShowLabels, l.ShortcutArrows, l.Tips },
+            "Miejsca" => new { l.PlacesLabel, l.PlacesFont, l.PlacesIcon, l.PlacesName, b.FolderIconSize, l.Tips, l.Menu },
+            "Grupy" => new { b.Groups, b.FolderIconSize, l.Tips, l.Menu },
+            "Skróty" => new { b.Pins, b.FolderIconSize, b.ProgramIconSize, b.ShowLabels, l.ShortcutArrows, l.Tips, l.Menu },
             _ => null
         };
         return JsonSerializer.Serialize(new { data, o.Values, skin=o.Skin==null ? null : StyleKey(o.Skin) });
@@ -74,7 +74,7 @@ sealed partial class Strip : IDisposable
         }
         l=next;
         var style=StyleKey(null);
-        var menuStyle=JsonSerializer.Serialize(new { style,l.Highlight,l.WrapLabels,l.MenuSize,l.MenuFont,l.MenuPoints,l.CaptionPoints,l.CaptionFont,l.MenuCaptions,b.SkinMenu });
+        var menuStyle=JsonSerializer.Serialize(new { style,l.Menu,l.Highlight,l.WrapLabels,l.MenuSize,l.MenuFont,l.MenuPoints,l.CaptionPoints,l.CaptionFont,l.MenuCaptions,b.SkinMenu });
         bool restyle=menuStyle!=lastMenuStyle;
         lastMenuStyle=menuStyle;
         if (appearance.Length!=0 && appearance!=style)
@@ -222,6 +222,7 @@ sealed partial class Strip : IDisposable
             if(side) cell.HorizontalAlignment=HorizontalAlignment.Center;
         }
         ConfigureRules();
+        RefreshFloating?.Invoke();
     }
     Button GroupButton(FolderGroup group)
     {
@@ -230,9 +231,10 @@ sealed partial class Strip : IDisposable
         ApplyTypeface(btn,group.Typeface);
         btn.Click += (_, _) => Show(btn, Group(group));
         var m = Menu();
-        Add(m, UiText.Get("Edytuj grupę…"), () => Program.Edit(l, 4, b.Groups.IndexOf(group)));
+        GroupCommands(m,group);
+        Add(m, T("Właściwości grupy…","Group properties…"), () => Program.Edit(l, 4, b.Groups.IndexOf(group)));
         Add(m,UiText.Get("Odepnij menu na pulpit"),()=>FloatMenu(group));
-        Add(m, group.ShowName ? UiText.Get("Ukryj nazwę") : UiText.Get("Pokaż nazwę"), () =>
+        if(!l.Menu.Locked)Add(m, group.ShowName ? UiText.Get("Ukryj nazwę") : UiText.Get("Pokaż nazwę"), () =>
         {
             if(!Access.Check())return;
             b.Groups[b.Groups.IndexOf(group)] = group with { ShowName = !group.ShowName }; Program.SaveLater();
@@ -244,14 +246,21 @@ sealed partial class Strip : IDisposable
     Button PinButton(FolderLink link)
     {
         bool dir = Directory.Exists(link.Path);
+        if(link.Spacer>0)return new Button{
+            Width=l.Edge%2!=0?Math.Clamp(link.Spacer,1,200):1,
+            Height=l.Edge%2==0?Math.Clamp(link.Spacer,1,200):1,Opacity=0,Padding=new Thickness(0)};
         if(link.Divider)return new Button{Content=new Border{Background=Paint(Ink(l)),Width=l.Edge%2==0?64:1,Height=l.Edge%2==0?1:32},Padding=new Thickness(4),ToolTip=UiText.Get("Separator")};
-        var btn = Shortcut(link.Name, link.Path, dir, link.IconPng, b.ShowLabels && !link.IconOnly);
+        var btn = Shortcut(link.Name, link.Path, dir, link.IconPng, link.ViewMode==1 || b.ShowLabels && !link.IconOnly && link.ViewMode!=2);
         Dress(btn,link.Size,link.Background,link.Ink,link.Font,link.States);
         ApplyTypeface(btn,link.Typeface);
-        btn.Click += (_, _) => { if (link.Browse && dir) Show(btn, Folder(link.Path)); else Open(link.Path, link.Arguments); };
+        ConfigureLink(btn,link);
+        btn.Click += (_, _) => { if (link.Browse && dir) Show(btn, Folder(link.Path)); else Activate(btn,link); };
         
         var actions = Menu(); Add(actions, UiText.Get("Ustawienia skrótów…"), () => Program.Edit(l, 4));
-        FileActions(actions,link,b.Pins,null);
+        actions.Opened+=(_,_)=>{
+            while(actions.Items.Count>1)actions.Items.RemoveAt(1);
+            FileActions(actions,link,b.Pins,null);
+        };
         btn.ContextMenu = actions;
         return btn;
     }
@@ -279,6 +288,7 @@ sealed partial class Strip : IDisposable
         var overlay=new Canvas { IsHitTestVisible=false }; overlay.Children.Add(marker); View.Children.Add(overlay);
         View.PreviewMouseLeftButtonDown += (_,e) =>
         {
+            if(l.Menu.Locked)return;
             start=e.GetPosition(View);
             source=Cells().FirstOrDefault(c=>new Rect(c.RenderSize).Contains(e.GetPosition(c)));
         };
@@ -353,8 +363,17 @@ sealed partial class Strip : IDisposable
     void ApplyMenu(ContextMenu menu, string? title, bool track=true)
     {
         menu.Template = Template;
+        menu.StaysOpen=title!=null && !l.Menu.ClickOutside;
+        if(track) menu.Opened+=(_,_)=>{
+            if(!l.Menu.Fit)return;
+            var work=Forms.Screen.FromPoint(Forms.Cursor.Position).WorkingArea;
+            var dpi=VisualTreeHelper.GetDpi(menu);
+            menu.MaxHeight=Math.Min(work.Height/dpi.DpiScaleY,Math.Clamp(l.Menu.Height,180,1800));
+            menu.MaxWidth=work.Width/dpi.DpiScaleX;
+        };
         menu.MinWidth = 215 + Side(title);
-        menu.MaxHeight = 620;
+        menu.MaxHeight = Math.Clamp(l.Menu.Height,180,1800);
+        menu.MinWidth = Math.Max(menu.MinWidth,Math.Clamp(l.Menu.Width,150,900));
         menu.Padding = MenuInsets(title);
         menu.Foreground = Paint(MenuInk(l));
         menu.Tag = MenuFrame(title, () => menu.IsOpen = false);
@@ -367,7 +386,8 @@ sealed partial class Strip : IDisposable
         item.Template = ItemTemplate;
         item.Resources["MF.Highlight"]=Paint(l.Highlight);
         if(l.WrapLabels)item.HeaderTemplate=Wrapping;
-        item.MinHeight = Math.Max(30, l.MenuSize + 6);
+        item.MinHeight = Math.Max(24, l.MenuSize + Math.Clamp(l.Menu.Spacing,0,40));
+        item.Loaded += AdjustPopup;
         item.FontFamily = new FontFamily(l.MenuFont);
         item.FontSize = Math.Clamp(l.MenuPoints, 7, 28) * 4 / 3;
         item.Foreground = Paint(MenuInk(l));
@@ -392,7 +412,7 @@ sealed partial class Strip : IDisposable
     }
     ContextMenu MainMenu()
     {
-        var m = Menu(); Add(m, UiText.Get("Ustawienia…"), () => Program.Edit(l)); Add(m, UiText.Get("Skróty i grupy…"), () => Program.Edit(l, 4));
+        var m = Menu(); WorkspaceCommands(m); Add(m, UiText.Get("Ustawienia…"), () => Program.Edit(l)); Add(m, UiText.Get("Skróty i grupy…"), () => Program.Edit(l, 4));
         Add(m, UiText.Get("Wtyczki…"), () => Program.Edit(l, 3)); m.Items.Add(new Separator()); Add(m, UiText.Get("Zamknij pasek"), Program.Quit); return m;
     }
     ContextMenu Places()
@@ -406,25 +426,35 @@ sealed partial class Strip : IDisposable
     }
     internal ContextMenu Group(FolderGroup g)
     {
-        var m = Menu(g.Name); Entries(m,g.Folders,g);
+        var m = Menu(g.Name); Entries(m,g.Folders,g); Search(m,g);
+        if(!l.Menu.ClickOutside)Add(m,T("Zamknij menu","Close menu"),()=>m.IsOpen=false);
         if (m.Items.Count > 0) return m;
         Add(m, UiText.Get("Edytuj grupę…"), () => Program.Edit(l, 4, b.Groups.IndexOf(g))); return m;
     }
     ContextMenu Folder(string path) { var m = Menu(Path.GetFileName(path)); Populate(m, path); return m; }
     void Append(ItemsControl m, FolderLink link, bool imported = false, List<FolderLink>? source=null, Action? save=null)
     {
-        var i = Add(m, link.Name, () => {if(link.Children==null)Open(link.Path, link.Arguments);});
+        MenuItem i = null!;
+        i = Add(m, link.Name, () => {if(link.Children==null)Activate(i,link);});
+        i.StaysOpenOnClick=l.Menu.KeepOpen;
+        ConfigureLink(i,link);
         List<FolderLink>? loaded=null;
         List<FolderLink> ReadBranch()=>loaded??=TlbImport.Read(link.Path);
         if(source!=null)WireDrag(i,source,link,save,ReadBranch);
         if(link.Children!=null){AttachActions(i,link,source,save);i.Icon=Icon("",true,l.MenuSize,link.IconPng);return;}
         AttachActions(i,link,source,save);
         bool dir = Directory.Exists(link.Path); i.Icon = Icon(link.Path, dir, Math.Clamp(l.MenuSize, 16, 64), link.IconPng, l.ShortcutArrows);
+        if(SystemFolders.ContainsKey(link.Path))
+        {
+            StyleSubmenu(i,link.Name);i.Items.Add("…");
+            i.SubmenuOpened+=(_,e)=>{if(e.OriginalSource==i && ActiveActions!=i)Safe(()=>ShellEntries(i,link.Path));};
+            return;
+        }
         if (!dir || !link.Browse) return;
         StyleSubmenu(i, link.Name);
-        i.PreviewMouseDown += (_, e) => { if (e.ChangedButton == MouseButton.Middle) { e.Handled = true; Open(link.Path); } };
+        i.PreviewMouseDown += (_, e) => { if (link.MiddleAction==0 && e.ChangedButton == MouseButton.Middle) { e.Handled = true; Open(link.Path); } };
         i.Items.Add("…");
-        i.SubmenuOpened += (_, e) => { if (e.OriginalSource == i) { i.Items.Clear();
+        i.SubmenuOpened += (_, e) => { if (e.OriginalSource == i && ActiveActions != i) { i.Items.Clear();
             if(link.Tlb && source!=null)
             {
                 try

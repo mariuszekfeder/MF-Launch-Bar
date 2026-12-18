@@ -16,18 +16,18 @@
   </Style>
  </Window.Resources>
  <Grid Background="#F4F7FA">
-  <Grid.ColumnDefinitions><ColumnDefinition Width="200"/><ColumnDefinition/></Grid.ColumnDefinitions>
+  <Grid.ColumnDefinitions><ColumnDefinition Width="231"/><ColumnDefinition/></Grid.ColumnDefinitions>
   <DockPanel Background="#10243A">
    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="14,22,6,22">
     <Image Source="MF.ico" Width="36" Height="36" Margin="0,0,9,0"/><StackPanel>
     <TextBlock Text="MF Launch Bar" Foreground="White" FontSize="17" FontWeight="SemiBold"/>
-    <TextBlock x:Name="VersionLabel" Text="WERSJA  2.4" Foreground="#73DED2" FontSize="11" Margin="1,2,0,0"/></StackPanel>
+    <TextBlock x:Name="VersionLabel" Text="WERSJA  2.5" Foreground="#73DED2" FontSize="11" Margin="1,2,0,0"/></StackPanel>
    </StackPanel>
    <Button x:Name="ExitApp" DockPanel.Dock="Bottom" Margin="14,12" Background="#1B354F" BorderBrush="#33506B" Foreground="White" Padding="9" Content="Zamknij program"/>
-   <ListBox x:Name="Nav" Background="Transparent" BorderThickness="0" Foreground="White" Margin="9,0">
+   <ListBox x:Name="Nav" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Background="Transparent" BorderThickness="0" Foreground="White" Margin="9,0">
     <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem">
      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
-      <Border x:Name="Item" Margin="1,2" CornerRadius="7" Background="Transparent" Padding="14,11"><ContentPresenter/></Border>
+      <Border x:Name="Item" Margin="1,2" CornerRadius="7" Background="Transparent" Padding="8,5"><ContentPresenter/></Border>
       <ControlTemplate.Triggers>
        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Item" Property="Background" Value="#24435C"/></Trigger>
        <Trigger Property="IsSelected" Value="True"><Setter TargetName="Item" Property="Background" Value="#007569"/></Trigger>
@@ -39,7 +39,7 @@
   <DockPanel Grid.Column="1" Margin="24,18,24,14">
    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,17">
     <ComboBox x:Name="Selector" DockPanel.Dock="Right" Width="205" Padding="7" VerticalAlignment="Center"/>
-    <TextBlock x:Name="Heading" FontWeight="SemiBold" FontSize="25"/>
+    <TextBlock x:Name="Heading" FontWeight="SemiBold" FontSize="22" TextWrapping="Wrap"/>
    </DockPanel>
    <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
     <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
