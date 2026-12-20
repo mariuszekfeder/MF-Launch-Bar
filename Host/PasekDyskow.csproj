@@ -4,7 +4,7 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
-    <Version>2.5.0</Version>
+    <Version>2.6.5</Version>
     <AssemblyName>MF Launch Bar</AssemblyName>
     <Product>MF Launch Bar</Product>
     <Authors>Mariusz MF i ChatGPT (Astra 6.3) · Codex</Authors>

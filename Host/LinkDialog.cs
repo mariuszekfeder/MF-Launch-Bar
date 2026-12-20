@@ -115,7 +115,10 @@ internal sealed class LinkDialog : Window
                 var png=new PngBitmapEncoder();
                 png.Frames.Add(BitmapFrame.Create(Imaging.CreateBitmapSourceFromHIcon(handle,Int32Rect.Empty,BitmapSizeOptions.FromEmptyOptions())));
                 using var buffer=new MemoryStream();
-                png.Save(buffer);SetIcon(buffer.ToArray());
+                png.Save(buffer);
+                var data=buffer.ToArray();
+                MyIcons.Store(System.IO.Path.GetFileName(file.ToString())+" #"+index,data);
+                SetIcon(data);
             }
             finally{DestroyIcon(handle);}
         });

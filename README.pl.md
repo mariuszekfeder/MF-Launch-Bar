@@ -1,25 +1,33 @@
-# MF Launch Bar 2.5
+# MF Launch Bar 2.6.5
 
-Pasek skrótów dla Windows x64 z polskim i angielskim interfejsem, zegarem, wskaźnikami wolnego miejsca, grupami programów i obsługą skórek.
+[English](README.md)
 
-Przygotowali **Mariusz MF i ChatGPT (Astra 6.3) · Codex**. Kod źródłowy MF Launch Bar 2.5 udostępniono na [licencji MIT](LICENSE). NetSpeedTray i AIMP to osobne, opcjonalne programy. Nie są częścią tego repozytorium.
+| Windows | .NET included / Z .NET | Lite |
+| --- | --- | --- |
+| 10 / 11 (64-bit) | [x64](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.6/MF-Launch-Bar-2.6-win-x64.zip) | [Lite x64](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.6/MF-Launch-Bar-2.6-Lite-win-x64.zip) |
+| 10 (32-bit) | [x86](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.6/MF-Launch-Bar-2.6-win-x86.zip) | [Lite x86](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.6/MF-Launch-Bar-2.6-Lite-win-x86.zip) |
+
+[2.6 · SHA256SUMS](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/tag/v2.6) · [MIT ZIP](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.6/MF-Launch-Bar-2.6-source-MIT.zip) · [2.5](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/tag/v2.5) · [2.4](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/tag/v2.4)
+
+
+
+**MF Launch Bar 2.6 · kompilacja 2.6.5** dla Windows 10 i 11. Interfejs polski i angielski.
+
+- Menu otwierają się po najechaniu i przełączają między dyskami i grupami. Kliknięcie dysku otwiera go bezpośrednio.
+- Zagnieżdżone menu można zaimportować jako niezależne kopie lub synchronizować z folderem. Skróty można przeciągać między grupami, a przyciski edytować na pasku.
+- Dodano bibliotekę ikon, menedżer okien i narzędzia Windows. Konserwacja skrótów obejmuje podmenu.
+- Poprawiono rozmiar paska po wyłączeniu narzędzi i wykrywanie uruchomionych programów 32- i 64-bitowych.
+
+Wybierz **x64** dla 64-bitowego Windows 10 lub 11, **x86** dla 32-bitowego Windows 10. Pełne paczki zawierają .NET. Lite wymaga [.NET Desktop Runtime 10](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) w architekturze programu. Sprawdź [obsługiwane wydania Windows](https://github.com/dotnet/core/blob/main/release-notes/10.0/supported-os.md). Obie architektury przetestowano na Windows 11 x64. Nie testowano bezpośrednio na Windows 10.
+
+Zapisz kopię profilu, zamknij poprzednią wersję, rozpakuj cały ZIP w folderze z prawem zapisu i uruchom **MF Launch Bar.exe**. Język zmienisz w **Ustawienia → Ogólne → Język**. Zapisz zmianę i uruchom pasek ponownie.
+
+
+Pasek skrótów dla Windows 10 i 11 (x64 oraz x86) z polskim i angielskim interfejsem, zegarem, wskaźnikami wolnego miejsca, grupami programów i obsługą skórek.
+
+Przygotowali **Mariusz MF i ChatGPT (Astra 6.3) · Codex**. Kod źródłowy MF Launch Bar 2.6.5 udostępniono na [licencji MIT](LICENSE). NetSpeedTray i AIMP to osobne, opcjonalne programy. Nie są częścią tego repozytorium.
 
 [![MF Launch Bar 2.3 na pulpicie Windows 11](Galeria/2.3/Pulpit.png)](Galeria/2.3/Pulpit.png)
-
-## Pobierz program dla Windows x64
-
-**Nowości w 2.5** · Po przypięciu skrótu możesz usunąć jego oryginał z pulpitu. Po kliknięciu prawym przyciskiem myszy wybrana pozycja pozostaje widoczna. Możesz wyszukiwać w grupach, edytować właściwości i sprawdzać niedziałające skróty.
-
-[Zmiany i poprawki](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/tag/v2.5) · [Kod źródłowy MIT](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.5/MF-Launch-Bar-2.5-source-MIT.zip) · [English](README.md)
-
-| Wersja | Z .NET | Wymaga .NET Desktop Runtime 10 x64 |
-| --- | --- | --- |
-| [2.5](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/tag/v2.5) | [MF Launch Bar 2.5](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.5/MF-Launch-Bar-2.5-win-x64.zip) | [Lite 2.5](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.5/MF-Launch-Bar-2.5-Lite-win-x64.zip) |
-| [2.4](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/tag/v2.4) | [MF Launch Bar 2.4](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.4/MF-Launch-Bar-2.4-win-x64.zip) | [Lite 2.4](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.4/MF-Launch-Bar-2.4-Lite-win-x64.zip) |
-| [2.3](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/tag/v2.3) | [MF Launch Bar 2.3](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.3/MF-Launch-Bar-2.3-win-x64.zip) | [Lite 2.3](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.3/MF-Launch-Bar-2.3-Lite-win-x64.zip) |
-| [2.0](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/tag/v2.3) | [MF Launch Bar 2.0](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.3/MF-Launch-Bar-2.0-win-x64.zip) | [Lite 2.0](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.3/MF-Launch-Bar-2.0-Lite-win-x64.zip) |
-
-Wersja 2.5 oferuje język polski i angielski. [Wszystkie wydania](https://github.com/mariuszekfeder/MF-Launch-Bar/releases) · [Kod 2.3 na licencji MIT](https://github.com/mariuszekfeder/MF-Launch-Bar/releases/download/v2.3/MF-Launch-Bar-2.3-source-MIT.zip)
 
 ## Zrzuty ekranu
 
@@ -33,14 +41,18 @@ Zrzuty pokazują przykładowe dane dysków i grup. Po pobraniu repozytorium otw�
 
 ## Jak rozpocząć pracę nad kodem
 
-W systemie Windows x64 zainstaluj .NET SDK 10 i PowerShell 7. Rozpakuj projekt do katalogu z prawem zapisu. W terminalu PowerShell w katalogu z plikiem `PasekDyskow.slnx` uruchom poniższe polecenia.
+Na komputerze z Windows 10 lub 11 zainstaluj .NET SDK 10 i PowerShell 7. Rozpakuj projekt do katalogu z prawem zapisu. W terminalu PowerShell w katalogu z plikiem `PasekDyskow.slnx` uruchom poniższe polecenia.
 
 ```powershell
-.\Buduj.ps1
-& '.\Wydanie\MF Launch Bar.exe'
+.\Buduj.ps1 -Architektura x64
+.\Buduj.ps1 -Architektura x86
 ```
 
-Skrypt tworzy wersję Lite oraz 13 wtyczek. Do uruchomienia wersji Lite potrzebne jest środowisko .NET Desktop Runtime 10 x64. Przed uruchomieniem własnego wydania zamknij działającą kopię programu.
+Wybierz jedno z powyższych poleceń. Wariant x64 trafia do folderu `Wydanie`, a wariant x86 do `Wydanie-x86`. Parametr `-Cel` pozwala wybrać inny folder. Bez parametrów skrypt dopasowuje architekturę do systemu komputera, na którym jest uruchamiany.
+
+Na 32-bitowym Windows 10 wybierz x86. Na 64-bitowym Windows 10 lub 11 zalecany jest x64. Wersja x86 działa też jako aplikacja 32-bitowa na systemie x64. Windows 11 wymaga procesora 64-bitowego. Sprawdź [wersje Windows obsługiwane przez .NET 10](https://github.com/dotnet/core/blob/main/release-notes/10.0/supported-os.md). Dostępność AIMP i NetSpeedTray zależy od ich własnych wymagań.
+
+Skrypt tworzy wersję Lite oraz 13 wtyczek. Do uruchomienia wersji Lite potrzebne jest środowisko .NET Desktop Runtime 10 w architekturze programu (x64 lub x86). Przed uruchomieniem własnego wydania zamknij działającą kopię programu.
 
 ### Testy
 
@@ -73,7 +85,7 @@ W „Skróty i grupy” ustaw wygląd przycisków, kolumny i podziały menu. Mo�
 
 Opcjonalne hasło ogranicza edycję w interfejsie programu. Pliki profilu pozostają dostępne dla użytkownika Windows.
 
-Uruchom Wydanie\MF Launch Bar.exe. Wersja Lite korzysta z zainstalowanego .NET Desktop Runtime 10 x64. Główny plik EXE zawiera kod aplikacji i SDK. Zachowaj obok niego foldery Wtyczki i Ustawienia oraz własne skórki i ikony. Aby przenieść aplikację, skopiuj cały folder Wydanie po zamknięciu programu. Ścieżki do przypiętych plików są bezwzględne. Na innym komputerze mogą wymagać poprawienia. Folder musi umożliwiać zapis.
+Uruchom `MF Launch Bar.exe` z wybranego folderu wydania. Wersja Lite korzysta z zainstalowanego .NET Desktop Runtime 10 w architekturze programu (x64 lub x86). Główny plik EXE zawiera kod aplikacji i SDK. Zachowaj obok niego foldery Wtyczki i Ustawienia oraz własne skórki i ikony. Aby przenieść aplikację, skopiuj cały folder Wydanie po zamknięciu programu. Ścieżki do przypiętych plików są bezwzględne. Na innym komputerze mogą wymagać poprawienia. Folder musi umożliwiać zapis.
 
 ## Obsługa
 
@@ -96,7 +108,16 @@ Tryb --sprawdz używa tymczasowego profilu i zapisuje raport test.txt oraz podgl
 
 ## Import z True Launch Bar
 
-W sekcji „Skróty i grupy” wybierz „Importuj foldery z True Launch Bar…” i zaznacz foldery w Quick Launch. Program dodaje odwołania do istniejących skrótów. Nie usuwaj oryginałów. Ponowny import uzupełnia grupy o nowe pozycje, a podfoldery są odczytywane przy rozwijaniu. W tej samej sekcji wybierz „Miejsca” z listy, aby zmienić ikonę i nazwę albo ukryć podpis. Odstęp po literze dysku ustawisz w sekcji „Dyski”.
+W sekcji „Skróty i grupy” wybierz „Import TLB · niezależna kopia…” i zaznacz foldery. Program odczyta kolejność z tlbdata.xml, zapisze podmenu i zweryfikuje pliki skrótów. Aplikacje docelowe pozostają w dotychczasowych lokalizacjach. Istniejącą grupę przeniesiesz przez „Uniezależnij tę grupę od TLB…”. Sprawdź wynik w „Konserwacji skrótów” i zatwierdź przyciskiem „Zastosuj”. Przed usunięciem TLB sprawdź też uruchamianie programów i zachowaj kopię oryginałów.
+
+„Folder synchronizowany…” tworzy grupę z podmenu odczytywanym z dysku. Zachowaj jego źródło. Edycja zawartości tworzy lokalną listę. „Organizuj grupy i podmenu…” otwiera drzewo. Przeciągnij wpis na grupę lub podmenu, przytrzymaj Ctrl, aby go skopiować. Prawy przycisk otwiera polecenia wybranej pozycji.
+
+## Edycja paska i narzędzia w 2.6.5
+
+- Kliknij prawym przyciskiem ☰ i wybierz „Edytuj pasek”. Przeciągaj uchwyty między elementami i paskami. Kliknij uchwyt, aby zmienić odstęp, dodać separator lub usunąć element. Turkusowa krawędź reguluje rozmiar. Zatwierdź przyciskiem ✓ lub kliknij go prawym przyciskiem i anuluj zmiany.
+- W menu ☰ możesz zablokować układ. W „Mysz i przeciąganie” ustawisz opóźnienie otwierania grup i dysków.
+- W „Dyski” możesz wyłączyć otwieranie po najechaniu i pozostawić prawy przycisk. Lewy przycisk otwiera dysk w Eksploratorze.
+- W „Wtyczki” włącz menedżer okien lub narzędzia Windows. Obie funkcje są opcjonalne.
 
 ## Menu i podmenu
 
@@ -113,7 +134,7 @@ Opcja „Pokaż strzałki na ikonach skrótów” w sekcji Wygląd dotyczy paska
 
 ## Pierwsze uruchomienie na innym komputerze
 
-Otwórz „Pierwsze uruchomienie.html” w przeglądarce. Znajdziesz tam odnośniki do .NET Desktop Runtime 10 x64, NetSpeedTray i AIMP. Dwa ostatnie programy są opcjonalne.
+Otwórz „Pierwsze uruchomienie.html” w przeglądarce. Znajdziesz tam odnośniki do .NET Desktop Runtime 10 w architekturze programu (x64 lub x86), NetSpeedTray i AIMP. Dwa ostatnie programy są opcjonalne.
 
 W sekcji „Ogólne” możesz sprawdzić wykryte programy i ustawić autostart paska po zalogowaniu. Zapisz wybór przyciskiem „Zastosuj” lub „OK”. Autostart jest lokalny dla użytkownika Windows i nie przenosi się w profilu. Przed usunięciem programu wyłącz tę opcję.
 
@@ -132,11 +153,12 @@ Do przeniesienia konfiguracji wybierz eksport ZIP. Archiwum zawiera także pliki
 
 Przeciągnij skrót z pulpitu na pasek albo przytrzymaj go nad ikoną grupy. Po rozwinięciu grupy możesz najechać na podmenu i upuścić skrót w środku. W sekcji „Paski i położenie” ustawisz czas rozwijania podczas przeciągania i zwłokę zmiany podmenu. Domyślne wartości to 400 i 850 ms.
 
-Pasek zapamiętuje ścieżkę skrótu. Pozostaw oryginalny plik na miejscu. Przy pierwszej edycji podmenu z True Launch Bar jego aktualna lista staje się lokalną listą MF Launch Bar. Polecenie „Odepnij skrót” usuwa wpis z menu i pozostawia plik na dysku.
+Pasek przechowuje własną kopię przypiętego skrótu .lnk. Program docelowy musi pozostać dostępny. W trybie synchronizacji zawartość menu zależy od folderu źródłowego. Przy pierwszej edycji podmenu z True Launch Bar jego aktualna lista staje się lokalną listą MF Launch Bar. Polecenie „Odepnij skrót” usuwa wpis z menu i pozostawia plik na dysku.
 
 ## Język interfejsu / Interface language
 
-MF Launch Bar 2.5 ma interfejs polski i angielski. Wybierz **Ustawienia → Ogólne → Język**, zapisz ustawienia i uruchom program ponownie. Domyślna opcja używa polskiego w polskim systemie Windows i angielskiego w pozostałych systemach. Nazwy skrótów i grup zapisane w profilu pozostają w języku użytkownika. Okna systemowe i osobne aplikacje, takie jak NetSpeedTray, stosują własne ustawienia języka.
+MF Launch Bar 2.6.5 ma interfejs polski i angielski. Wybierz **Ustawienia → Ogólne → Język**, zapisz ustawienia i uruchom program ponownie. Domyślna opcja używa polskiego w polskim systemie Windows i angielskiego w pozostałych systemach. Nazwy skrótów i grup zapisane w profilu pozostają w języku użytkownika. Okna systemowe i osobne aplikacje, takie jak NetSpeedTray, stosują własne ustawienia języka.
 
-MF Launch Bar 2.5 supports Polish and English. Choose **Settings → General → Language**, save, and restart the app. By default the app uses Polish on Polish Windows and English elsewhere. Shortcut and group names come from your profile. Windows dialogs and standalone applications such as NetSpeedTray use their own language settings.
+MF Launch Bar 2.6.5 supports Polish and English. Choose **Settings → General → Language**, save, and restart the app. By default the app uses Polish on Polish Windows and English elsewhere. Shortcut and group names come from your profile. Windows dialogs and standalone applications such as NetSpeedTray use their own language settings.
+
 

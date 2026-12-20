@@ -2,6 +2,37 @@ using Microsoft.Win32;
 
 internal static class LocalPrograms
 {
+    internal static string ArchitectureName=>RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant();
+    internal static string SystemInfo {
+        get {
+            var os=Environment.OSVersion.Version;
+            var name=os.Major==10 ? (os.Build>=22000?"Windows 11":"Windows 10") : RuntimeInformation.OSDescription;
+            return $"{name} ({os.Build}) · {RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant()}  /  MF Launch Bar · {ArchitectureName}";
+        }
+    }
+    [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)]
+    static extern bool QueryFullProcessImageName(Microsoft.Win32.SafeHandles.SafeProcessHandle process,uint flags,System.Text.StringBuilder path,ref int length);
+    [DllImport("kernel32.dll",SetLastError=true)]
+    static extern Microsoft.Win32.SafeHandles.SafeProcessHandle OpenProcess(uint rights,bool inherit,int id);
+    [DllImport("kernel32.dll",CharSet=CharSet.Unicode)]
+    static extern uint QueryDosDevice(string drive,System.Text.StringBuilder target,int length);
+    internal static string? ImagePath(int pid){
+        using var handle=OpenProcess(0x1000,false,pid);
+        if(handle.IsInvalid)return null;
+        int length=32767;
+        var path=new System.Text.StringBuilder(length);
+        if(!QueryFullProcessImageName(handle,0,path,ref length))return null;
+        var image=path.ToString();
+        if(image.StartsWith(@"\Device\",StringComparison.OrdinalIgnoreCase)){
+            var target=new System.Text.StringBuilder(32767);
+            foreach(var drive in Environment.GetLogicalDrives()){
+                if(QueryDosDevice(drive[..2],target,target.Capacity)==0)continue;
+                var prefix=target.ToString()+@"\";
+                if(image.StartsWith(prefix,StringComparison.OrdinalIgnoreCase))return drive+image[prefix.Length..];
+            }
+        }
+        return image;
+    }
     internal const string DotNet = "https://dotnet.microsoft.com/en-us/download/dotnet/10.0";
     internal const string Nst = "https://github.com/erez-c137/NetSpeedTray/releases/latest";
     internal const string Aimp = "https://aimp.ru/?do=download&os=windows";
@@ -35,17 +66,19 @@ internal static class LocalPrograms
             using(process)
             {
                 running=true;
-                try { path ??= process.MainModule?.FileName; }
+                try { path ??= ImagePath(process.Id); }
                 catch(Exception ex) when(ex is System.ComponentModel.Win32Exception or InvalidOperationException) { }
             }
         }
         if(path!=null) return (path,running);
         string file=name+".exe";
-        foreach(var hive in new[]{Registry.CurrentUser, Registry.LocalMachine})
+        foreach(var hive in new[]{RegistryHive.CurrentUser,RegistryHive.LocalMachine})
+        foreach(var view in Environment.Is64BitOperatingSystem ? new[]{RegistryView.Registry64,RegistryView.Registry32} : new[]{RegistryView.Registry32})
         {
             try
             {
-                using var key=hive.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\App Paths\"+file);
+                using var baseKey=RegistryKey.OpenBaseKey(hive,view);
+                using var key=baseKey.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\App Paths\"+file);
                 var candidate=(key?.GetValue("") as string)?.Trim('"');
                 if(File.Exists(candidate)) return (candidate,running);
             }
@@ -53,7 +86,7 @@ internal static class LocalPrograms
         }
         string local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         foreach(var root in new[]{Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
-            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),Path.Combine(local,"Programs"),local,Program.Home})
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),Environment.GetEnvironmentVariable("ProgramW6432"),Path.Combine(local,"Programs"),local,Program.Home}.OfType<string>().Where(x=>x.Length>0).Distinct(StringComparer.OrdinalIgnoreCase))
         {
             var candidate=Path.Combine(root,name,file);
             if(File.Exists(candidate)) return (candidate,running);
@@ -83,6 +116,7 @@ public partial class Editor
         if(startupChange==true && !LocalPrograms.Startup && LocalPrograms.StartupCommand()!=null &&
             !Confirm(UiText.Get("Inna kopia paska ma już ustawiony autostart. Zastąpić ją bieżącą kopią?"))) return false;
         Program.Commit(Profile.Clone(draft));
+        if(updateDays is int days){Updates.Configure(days);updateDays=null;}
         if(newPassword!=null){Access.Set(newPassword);newPassword=null;}
         if(startupChange is bool enabled)
         {
@@ -98,8 +132,9 @@ public partial class Editor
             enabled=>startupChange=enabled);
         Hint(UiText.Get("Dotyczy bieżącego użytkownika i tej lokalizacji paska. Po przeniesieniu programu włącz opcję ponownie."));
         TitleRow(UiText.Get("Wykryte programy"));
-        Hint(".NET Desktop Runtime x64   ·   "+Environment.Version+UiText.Get("   ·   działa"));
-        Actions(Btn(UiText.Get("Pobierz .NET Desktop Runtime 10.0 x64 ↗"),()=>Open(LocalPrograms.DotNet)));
+        Hint(LocalPrograms.SystemInfo);
+        Hint(".NET Desktop Runtime "+LocalPrograms.ArchitectureName+"   ·   "+Environment.Version+UiText.Get("   ·   działa"));
+        Actions(Btn(T("Pobierz","Download")+" .NET Desktop Runtime 10.0 "+LocalPrograms.ArchitectureName+" ↗",()=>Open(LocalPrograms.DotNet)));
         void Display(string name,string url,string feature)
         {
             var (path,running)=LocalPrograms.Find(name);

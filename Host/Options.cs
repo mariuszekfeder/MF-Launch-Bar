@@ -120,6 +120,21 @@ public partial class Editor
 
     void Plugins(string? only=null)
     {
+        if(only==null)
+        {
+            if(Program.IncompatibleWidgets.Count>0)Hint(T("Nie udało się załadować wtyczek","Failed to load widgets")+" ("+LocalPrograms.ArchitectureName+") · "+string.Join(", ",Program.IncompatibleWidgets));
+            TitleRow(T("Pulpit","Desktop"));
+            Toggle(T("Menedżer otwartych okien","Open window manager"),l.Opt("WindowsList").Enabled,v=>l.Opt("WindowsList").Enabled=v);
+            Toggle(T("Centrum narzędzi Windows","Windows tools"),l.Opt("WindowsTools").Enabled,v=>l.Opt("WindowsTools").Enabled=v);
+            DesktopPage();var choices=new StackPanel();
+            foreach(var (pl,en,cmd) in Strip.Tools)
+            {
+                var check=new CheckBox{Content=T(pl,en),IsChecked=!l.Menu.HiddenTools.Contains(cmd),Margin=new Thickness(10,4,0,4)};
+                check.Click+=(_,_)=>{l.Menu.HiddenTools.Remove(cmd);if(check.IsChecked!=true)l.Menu.HiddenTools.Add(cmd);Changed();};
+                choices.Children.Add(check);
+            }
+            Body.Children.Add(new Expander{Header=T("Wybierz narzędzia","Choose tools"),Content=choices});
+        }
         Hint(UiText.Get("Zaznacz elementy widoczne na pasku. Strzałki zmieniają ich kolejność. Rozwiń nazwę, aby dostosować ustawienia."));
         foreach (string id in l.Order)
         {
@@ -198,6 +213,9 @@ public partial class Editor
     {
         var o = l.Opt("Dyski"); var d = b.Disks;
         Toggle(UiText.Get("Pokaż dyski"), o.Enabled, v => o.Enabled = v);
+        Toggle(T("Menu dysku pod prawym przyciskiem","Drive menu on right-click"),l.Menu.DriveMenu,v=>l.Menu.DriveMenu=v);
+        Toggle(T("Otwieraj menu dysku po najechaniu","Open drive menu on hover"),l.Menu.DriveHover,v=>l.Menu.DriveHover=v);
+        Hint(T("Lewy przycisk otwiera dysk. Opóźnienie ustaw w sekcji Mysz i przeciąganie.","Left-click opens the drive. Set the hover delay under Mouse and dragging."));
         Range(UiText.Get("Liczba rzędów"), d.Rows, 1, 10, v => d.Rows = v);
         Range(UiText.Get("Wysokość wiersza"), d.Height, 16, 64, v => d.Height = v);
         Choose(UiText.Get("Wskaźnik"), [UiText.Get("Bez wykresu"), UiText.Get("Pionowy"), UiText.Get("Poziomy")], d.Graph, v => d.Graph = v);

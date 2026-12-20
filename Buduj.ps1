@@ -1,11 +1,20 @@
-param([string]$Cel = "Wydanie")
+param(
+    [string]$Cel,
+    [ValidateSet('x64','x86')][string]$Architektura = $(if ([Environment]::Is64BitOperatingSystem) {'x64'} else {'x86'}),
+    [string]$KatalogRoboczy
+)
+$Architektura=$Architektura.ToLowerInvariant()
+if (!$Cel) { $Cel=if ($Architektura -eq 'x86') {'Wydanie-x86'} else {'Wydanie'} }
+$rid="win-$Architektura"
+$buildOptions=@()
+if ($KatalogRoboczy) { $buildOptions=@('--artifacts-path',$KatalogRoboczy) }
 $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 try {
-    dotnet build PasekDyskow.slnx -c Release --nologo -v:q -p:DebugType=None
+    dotnet build PasekDyskow.slnx @buildOptions -p:UseAppHost=false -c Release --nologo -v:q -p:DebugType=None
     if ($LASTEXITCODE) {throw "Błąd budowania rozwiązania"}
-    # Wersja Lite dla Windows x64 korzysta z zainstalowanego środowiska .NET Desktop Runtime.
-    dotnet publish Host/PasekDyskow.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o $Cel
+    # Wtyczki pozostają AnyCPU. Wersja Lite wymaga Desktop Runtime zgodnego z procesem.
+    dotnet publish Host/PasekDyskow.csproj -c Release @buildOptions -r $rid --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o $Cel
     if ($LASTEXITCODE) {throw "Nie udało się zbudować paska"}
     $icons = New-Item -ItemType Directory -Path "$Cel/Ikony" -Force
     Copy-Item Host/MF.ico -Destination "$($icons.FullName)/MF Launch Bar.ico"
@@ -21,7 +30,8 @@ try {
             default { $id }
         }
         $dest = New-Item -ItemType Directory -Force -Path "$Cel/Wtyczki/$folder"
-        Copy-Item "$folder/bin/Release/net10.0-windows/$id.dll" -Destination $dest
+        $plugin=if ($KatalogRoboczy) { "$KatalogRoboczy/bin/$id/release/$id.dll" } else { "$folder/bin/Release/net10.0-windows/$id.dll" }
+        Copy-Item -LiteralPath $plugin -Destination $dest
     }
 } finally { Pop-Location }
 

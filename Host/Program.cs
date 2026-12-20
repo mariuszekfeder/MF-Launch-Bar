@@ -18,6 +18,8 @@ global using static UiText;
 
 public class Layout
 {
+    public Dictionary<string,ButtonLook> ButtonLooks {get;set;}=[];
+    public DesktopOptions Desktop {get;set;}=new();
     public Settings Bar { get; set; } = new() { Alignment = 1 };
     public int Edge { get; set; } = 1;
     public string Name { get; set; } = "Pasek główny";
@@ -119,7 +121,7 @@ public class Profile
                 foreach(var group in b.Groups) Map(group.Folders,resolve);
             }
             if (l.Edge is < 0 or > 3 || b?.Clock == null || b.Disks?.Rules == null || b.Groups == null || b.Pins == null ||
-                l.Menu?.Commands == null || l.Modules == null || l.SideOrder == null || l.ItemOrder == null || l.Order == null || l.Looks == null || b.Skins == null || b.Appearances == null ||
+                l.Menu?.Commands == null || l.Menu.Favorites==null || l.Menu.HiddenTools==null || l.Menu.Widths==null || l.Menu.Gaps==null || l.Modules == null || l.SideOrder == null || l.ItemOrder == null || l.Order == null || l.ButtonLooks==null || l.Desktop==null || l.Looks == null || b.Skins == null || b.Appearances == null ||
                 l.Modules.Values.Any(v => v?.Values == null) || b.Groups.Any(g => g?.Folders == null) ||
                 b.Pins.Any(x=>x.Children!=null))
                 throw new InvalidDataException(UiText.Get("Niepoprawny profil."));
@@ -155,7 +157,7 @@ public class Profile
     }
     public static T Clone<T>(T obj) => JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(obj))!;
 }
-static class Program
+static partial class Program
 {
     public static string Home = AppContext.BaseDirectory;
     public static string FileName => Path.Combine(Home, "Ustawienia", "paski.json");
@@ -180,6 +182,7 @@ static class Program
     {
         if (!Testing) tray?.ShowBalloonTip(5000, "MF Launch Bar", msg, Forms.ToolTipIcon.Info);
     }
+    internal static readonly List<string> IncompatibleWidgets=[];
     public static void LoadWidgets()
     {
         foreach (var folder in Directory.GetDirectories(Path.Combine(AppContext.BaseDirectory, "Wtyczki")))
@@ -197,13 +200,13 @@ static class Program
                 var asm = System.Runtime.Loader.AssemblyLoadContext.Default.LoadFromAssemblyPath(file);
                 Types[id] = asm.GetExportedTypes().Single(t => typeof(IWidget).IsAssignableFrom(t) && !t.IsAbstract);
             }
-            catch (Exception e) { Log(e); }
+            catch (Exception e) { IncompatibleWidgets.Add(id);Log(e); }
         }
     }
     public static IWidget Plugin(string id) => (IWidget)Activator.CreateInstance(Types[id])!;
     public static void Init(Layout l)
     {
-        foreach (var id in Types.Keys.OrderBy(x => x).Concat(new[] { "Miejsca", "Grupy", "Skróty" }))
+        foreach (var id in Types.Keys.OrderBy(x => x).Concat(new[] { "Miejsca", "Grupy", "Skróty", "WindowsList", "WindowsTools" }))
         {
             if (!l.Order.Contains(id)) l.Order.Add(id);
             if (l.Opt(id).Interval <= 0) l.Opt(id).Interval = Types.ContainsKey(id) ? Plugin(id).Seconds : 1;
@@ -232,21 +235,35 @@ static class Program
             }
             app.DispatcherUnhandledException += (_, e) => { Log(e.Exception); Notify(e.Exception.Message); e.Handled = true; };
             Current = File.Exists(FileName) ? Profile.Read(FileName) : new();
+            if(File.Exists(FileName)){
+                string backup=Path.Combine(Profile.BackupDir,"Przed "+Updates.Installed.ToString(3)+".json");
+                if(!File.Exists(backup))File.Copy(FileName,backup);
+            }
             UiText.Configure(Current.InterfaceLanguage);
+            try{MyIcons.Migrate(Current);}catch(Exception ex){Log(ex);}
+            if(args is ["--migrate-tlb"])
+            {
+                if(Access.Locked || !File.Exists(FileName))return 4;
+                var converted=Independent.Migrate(Current);
+                File.Copy(FileName,Profile.BackupPath("Przed migracją TLB"));
+                converted.Save(FileName);
+                return 0;
+            }
             foreach (var layout in Current.Bars) Init(layout);
             if (!File.Exists(FileName) || StoredShortcut.MigrateDesktop(Current)) Current.Save(FileName);
             trayIcon = TrayIcon();
-            tray = new Forms.NotifyIcon { Icon = trayIcon, Text = "MF Launch Bar 2.5", Visible = true, ContextMenuStrip = new() };
+            tray = new Forms.NotifyIcon { Icon = trayIcon, Text = "MF Launch Bar 2.6.5", Visible = true, ContextMenuStrip = new() };
             tray.ContextMenuStrip.Items.Add(UiText.Get("Ustawienia…"), null, (_, _) => Edit());
             tray.ContextMenuStrip.Items.Add(UiText.Get("Zamknij pasek"), null, (_, _) => Quit());
             tray.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) Edit(); };
             Rebuild();
+            Updates.Start();
             return app.Run();
         }
         catch (Exception ex)
         {
             Log(ex);
-            if (Testing) File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "test.txt"), ex.ToString());
+            if (Testing || args is ["--migrate-tlb"]) File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "test.txt"), ex.ToString());
             else MessageBox.Show(ex.Message, UiText.Get("MF Launch Bar · błąd"));
             return 1;
         }
@@ -264,7 +281,7 @@ static class Program
     public static bool CanUndo => history.Count > 0;
     internal static void Undo()
     {
-        if (!CanUndo || !Access.Check() || editor != null) return;
+        if (Editing || !CanUndo || !Access.Check() || editor != null) return;
         undoing=true;
         try
         {
@@ -276,6 +293,7 @@ static class Program
     public static void Quit() { Application.Current.Shutdown(); }
     public static void Edit(Layout? l = null, int section = 0, int group = -1)
     {
+        if(Editing){Notify(T("Zapisz lub anuluj edycję paska.","Save or cancel toolbar editing."));return;}
         if (editor != null) { editor.WindowState = WindowState.Normal; editor.Activate(); return; }
         if(!Access.Check())return;
         editor = new Editor(Profile.Clone(Current), l == null ? 0 : Math.Max(0, Current.Bars.IndexOf(l)), section, group);
@@ -294,7 +312,7 @@ static class Program
     }
     public static void SaveLater()
     {
-        Current.Save(FileName);
+        SaveLayout();
         Application.Current.Dispatcher.InvokeAsync(()=>Rebuild(true), DispatcherPriority.Background);
     }
     static void Rebuild(bool directEdit=false)

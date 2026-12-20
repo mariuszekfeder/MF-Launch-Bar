@@ -27,9 +27,13 @@ sealed partial class Strip
             IsOpen="{Binding IsSubmenuOpen,RelativeSource={RelativeSource TemplatedParent},Mode=TwoWay}" Focusable="False">
           <Grid MinWidth="205" MaxHeight="660" Background="Transparent" SnapsToDevicePixels="True">
             <ContentPresenter Content="{TemplateBinding Tag}"/>
-            <ScrollViewer Margin="{TemplateBinding Padding}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <DockPanel Margin="{TemplateBinding Padding}">
+              <Border x:Name="PreviewSlot" DockPanel.Dock="Top" HorizontalAlignment="Center" IsHitTestVisible="False"
+                      Width="212" Height="128" Margin="0,0,0,8" Visibility="Collapsed"/>
+              <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
               <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" KeyboardNavigation.TabNavigation="Cycle"/>
-            </ScrollViewer>
+              </ScrollViewer>
+            </DockPanel>
           </Grid>
         </Popup>
       </Grid>

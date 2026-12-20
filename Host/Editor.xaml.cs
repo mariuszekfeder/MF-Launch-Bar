@@ -38,7 +38,7 @@ public partial class Editor : Window
         Apply.Click += (_, _) => Safe(() => { SaveEditor(); });
         OK.Click += (_, _) => Safe(() => { if(SaveEditor()) Close(); });
         delay.Tick += (_, _) => Preview();
-        Closed += (_, _) => { delay.Stop(); sample?.Dispose(); };
+        Closed += (_, _) => { scanning?.Cancel(); delay.Stop(); sample?.Dispose(); };
         Page();
     }
     void Sync() { Selector.ItemsSource = draft.Bars.Select(x => x.Name).ToArray(); Selector.SelectedIndex = index; }
@@ -47,13 +47,20 @@ public partial class Editor : Window
         saveBranch?.Invoke();
         Status.Text = UiText.Get("Podgląd  ·  zmiany niezapisane"); delay.Stop(); delay.Start();
     }
+    int previewAxis=-1;
     void Preview()
     {
         delay.Stop();
-        Safe(() => { var next = new Strip(l, true); Sample.Child = next.View; sample?.Dispose(); sample = next; });
+        Safe(() => {
+            var snapshot=Profile.Clone(l);
+            if(sample!=null && previewAxis==l.Edge%2){sample.Update(snapshot);return;}
+            var next=new Strip(snapshot,true);
+            Sample.Child=next.View;sample?.Dispose();sample=next;previewAxis=l.Edge%2;
+        });
     }
     internal void Page(bool keep = false)
     {
+        scanning?.Cancel(); scanning?.Dispose(); scanning=null;
         saveBranch=null;
         double y = keep ? Scroll.VerticalOffset : 0;
         Program.Init(l);
@@ -73,6 +80,7 @@ public partial class Editor : Window
                     draft.InterfaceLanguage switch { "pl" => 1, "en" => 2, _ => 0 },
                     choice => draft.InterfaceLanguage = choice == 1 ? "pl" : choice == 2 ? "en" : null);
                 Hint(UiText.Get("Zapisz ustawienia i uruchom ponownie MF Launch Bar, aby zmienić język."));
+                UpdatePage();
                 Integrations();
                 Toggle(Get("Ctrl + Alt + P otwiera ustawienia"), draft.Hotkey, v => draft.Hotkey = v);
                 break;
@@ -87,7 +95,8 @@ public partial class Editor : Window
             case 18: Plugins("NetSpeedTray");break;
             case 19: Plugins("Muzyka");break;
             case 15:
-                TitleRow(T("O programie","About")+" · MF Launch Bar 2.5");
+                TitleRow(T("O programie","About")+" · MF Launch Bar 2.6.5");
+                Hint(LocalPrograms.SystemInfo);
                 Hint(UiText.Get("Przygotowali Mariusz MF i ChatGPT (Astra 6.3) · Codex"));
 
                 TitleRow(UiText.Get("Obsługa"));
@@ -96,6 +105,7 @@ public partial class Editor : Window
                 Hint(UiText.Get("Kliknij ☰ lub ikonę w zasobniku, aby otworzyć to okno. Przeciągnij plik na pasek, aby go przypiąć. Przeciągaj ikony i moduły, aby zmienić ich kolejność."));
                 TitleRow(UiText.Get("Tryb przenośny"));
                 Hint(Program.Home);
+                Actions(Btn(T("Diagnostyka wtyczek…","Widget diagnostics…"),WidgetStats.Show));
                 Actions(Btn(UiText.Get("Katalog programu"), () => Open(Program.Home)), Btn(UiText.Get("Dziennik błędów"), () => Open(Path.Combine(Program.Home, "Logi"))));
                 break;
         }

@@ -3,8 +3,7 @@ public partial class Editor
 {
     internal static byte[]? PickIcon()
     {
-        var d = new OpenFileDialog { Filter = UiText.Get("Ikony i obrazy|*.ico;*.png;*.jpg;*.jpeg;*.bmp"), InitialDirectory = Path.Combine(Program.Home, "Ikony") };
-        return d.ShowDialog() == true ? ImportIcon(d.FileName) : null;
+        return IconGallery.Pick();
     }
     string? expandedLink;
     Action? saveBranch;
@@ -21,18 +20,13 @@ public partial class Editor
         group = Math.Clamp(group, -2, b.Groups.Count - 1);
         Choose(UiText.Get("Miejsce na pasku"), new[] { UiText.Get("Miejsca"), UiText.Get("Przypięte skróty") }.Concat(b.Groups.Select(g => g.Name)).ToArray(), group + 2, v => { branch.Clear(); group = v - 2; Page(); });
         Actions(Btn(UiText.Get("+ Nowa grupa"), () => { group = b.Groups.Count; b.Groups.Add(new(UiText.Get("Nowa grupa"), [])); l.Opt("Grupy").Enabled = true; RefreshPage(); }),
-            Btn(UiText.Get("Importuj foldery z True Launch Bar…"), () =>
-            {
-                var dialog = new OpenFolderDialog { Title = UiText.Get("Wybierz foldery ze skrótami"), Multiselect = true, InitialDirectory = TlbImport.QuickLaunch };
-                if (dialog.ShowDialog(this) != true) return;
-                var copy = Profile.Clone(l);
-                int selected = group;
-                foreach (var path in dialog.FolderNames) selected = TlbImport.Merge(copy, path);
-                draft.Bars[index] = copy;
-                group = selected;
-                RefreshPage();
-            }));
-        Hint(UiText.Get("Import dodaje odwołania do skrótów. Zachowaj oryginalne foldery na dysku. Ponowny import uzupełni grupy o nowe pozycje."));
+            Btn(T("Import TLB · niezależna kopia…","Import TLB · independent copy…"),()=>Import26(false)),
+            Btn(T("Folder synchronizowany…","Synced folder…"),()=>Import26(true)));
+        Hint(T("Kopia zachowuje kolejność i podmenu. Folder synchronizowany odczytuje skróty z dysku przy otwieraniu. Edycja jego zawartości tworzy lokalną listę.",
+            "A copy keeps order and submenus. A synced folder reads shortcuts on open. Editing its contents creates a local list."));
+        var organize=Btn(T("Organizuj grupy i podmenu…","Organize groups and submenus…"),Organize);
+        organize.IsEnabled=!l.Menu.Locked;Actions(organize);
+        if(group>=0)Actions(Btn(T("Uniezależnij tę grupę od TLB…","Make this group independent…"),()=>IndependentGroup(group)));
         if (group == -2)
         {
             TitleRow(UiText.Get("Miejsca"));
@@ -185,6 +179,7 @@ public partial class Editor
         }
     }
 }
+
 
 
 

@@ -21,7 +21,7 @@
    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="14,22,6,22">
     <Image Source="MF.ico" Width="36" Height="36" Margin="0,0,9,0"/><StackPanel>
     <TextBlock Text="MF Launch Bar" Foreground="White" FontSize="17" FontWeight="SemiBold"/>
-    <TextBlock x:Name="VersionLabel" Text="WERSJA  2.5" Foreground="#73DED2" FontSize="11" Margin="1,2,0,0"/></StackPanel>
+    <TextBlock x:Name="VersionLabel" Text="WERSJA  2.6.5" Foreground="#73DED2" FontSize="11" Margin="1,2,0,0"/></StackPanel>
    </StackPanel>
    <Button x:Name="ExitApp" DockPanel.Dock="Bottom" Margin="14,12" Background="#1B354F" BorderBrush="#33506B" Foreground="White" Padding="9" Content="Zamknij program"/>
    <ListBox x:Name="Nav" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Background="Transparent" BorderThickness="0" Foreground="White" Margin="9,0">

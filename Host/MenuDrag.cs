@@ -45,7 +45,7 @@ sealed partial class Strip
 
     DragDropEffects Effect(DragEventArgs e)
     {
-        if(l.Menu.Locked)return DragDropEffects.None;
+        if(l.Menu.Locked || moving!=null)return DragDropEffects.None;
         if(drag is { } d && e.Data.GetDataPresent(d.key))
             return e.AllowedEffects & (e.KeyStates.HasFlag(DragDropKeyStates.ControlKey)?DragDropEffects.Copy:DragDropEffects.Move);
         if(!e.Data.GetDataPresent(DataFormats.FileDrop))return DragDropEffects.None;
@@ -105,7 +105,7 @@ sealed partial class Strip
         if(effect==DragDropEffects.None || !Access.Check())return;
         if(effect==DragDropEffects.Copy && drag is { } copy && e.Data.GetDataPresent(copy.key))
         {
-            if(Contains(copy.link,target) || target==b.Pins && copy.link.Children!=null)return;
+            if((copy.link==destination && copy.source==parent) || Contains(copy.link,target) || target==b.Pins && copy.link.Children!=null)return;
             target.Insert(Math.Clamp(index,0,target.Count),Duplicate(copy.link));
         }
         else if(effect==DragDropEffects.Move && drag is { } d)

@@ -10,6 +10,7 @@ sealed partial class Strip : IDisposable
     public StackPanel Row;
     readonly Dictionary<string,(IWidget plugin, DispatcherTimer timer, FrameworkElement element)> widgets = [];
     readonly Dictionary<string,string> signatures = [];
+    string? nstOptions;
     readonly Button settings = null!;
     string appearance = "", lastMenuStyle = "";
     void Stop(string id)
@@ -19,12 +20,12 @@ sealed partial class Strip : IDisposable
         try { item.plugin.Stop(); } catch(Exception e) { Program.Log(e); }
     }
     int menus;
-    public bool Busy => menus > 0 || DragBusy;
-    public void Dispose() { EndHover(); watch.Stop(); foreach(var id in widgets.Keys.ToArray()) Stop(id); }
+    public bool Busy => Program.Editing || menus > 0 || DragBusy;
+    public void Dispose() { monitorTimer.Stop();monitors.Clear(); StopWatching(); EndHover(); watch.Stop(); foreach(var id in widgets.Keys.ToArray()) Stop(id); }
     public Strip(Layout layout, bool sample, bool menuOnly = false)
     {
         l = layout; preview = sample;
-        watch.Tick+=(_,_)=>Watch();
+        monitorTimer.Tick+=(_,_)=>{foreach(var render in monitors.Values.ToArray())render();};watch.Tick+=(_,_)=>Watch();
         bool vertical = l.Edge % 2 == 0;
         View = Frame(l);
         Row = new StackPanel { Orientation = vertical ? Orientation.Vertical : Orientation.Horizontal, Margin = Insets(l) };
@@ -36,13 +37,13 @@ sealed partial class Strip : IDisposable
             VerticalScrollBarVisibility = vertical ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled
         };
         View.Children.Add(scroll);
-        if (!sample) EnableSorting(vertical);
-        settings = Btn("☰", () => Program.Edit(l)); settings.FontSize = 19; settings.Margin = new Thickness(2, 0, 2, 0);
+        if (!sample) {EnableSorting(vertical);LayoutDrop();}
+        settings = Btn("☰", () => {if(Program.Editing)Program.EndLayout(true);else Program.Edit(l);}); settings.FontSize = 19; settings.Margin = new Thickness(2, 0, 2, 0);
         settings.ToolTip = UiText.Get("Ustawienia"); Row.Children.Add(settings);
         Update(layout);
         View.Children.Add(TagView);
 
-        hoverTimer.Tick+=TickHover;
+        hoverTimer.Tick+=TickHover; switchTimer.Tick+=FollowPointer;
         AcceptDrag(View);
         View.Drop+=(_,e)=>DropHere(e,b.Pins,b.Pins.Count,()=>l.Opt("Skróty").Enabled=true);
         View.IsHitTestVisible = !sample;
@@ -56,9 +57,10 @@ sealed partial class Strip : IDisposable
         {
             "Dyski" => b.Disks,
             "Zegar" => new { b.Clock, b.Seconds, b.Accent },
-            "Miejsca" => new { l.PlacesLabel, l.PlacesFont, l.PlacesIcon, l.PlacesName, b.FolderIconSize, l.Tips, l.Menu },
-            "Grupy" => new { b.Groups, b.FolderIconSize, l.Tips, l.Menu },
-            "Skróty" => new { b.Pins, b.FolderIconSize, b.ProgramIconSize, b.ShowLabels, l.ShortcutArrows, l.Tips, l.Menu },
+            WindowsId or ToolsId=>new{look=l.ButtonLooks.GetValueOrDefault(id),l.Desktop.Count},
+            "Miejsca" => new { look=l.ButtonLooks.GetValueOrDefault("places"), l.PlacesLabel, l.PlacesFont, l.PlacesIcon, l.PlacesName, b.FolderIconSize, l.Tips,l.Menu.Locked,l.Menu.Commands, l.Menu.RichTips, l.Menu.TipDelay },
+            "Grupy" => new { looks=b.Groups.Select(g=>l.ButtonLooks.GetValueOrDefault("g:"+g.BarId)), b.Groups, b.FolderIconSize, l.Tips,l.Menu.Locked,l.Menu.Commands, l.Menu.RichTips, l.Menu.TipDelay },
+            "Skróty" => new { l.Desktop.Indicators, looks=b.Pins.Select(g=>l.ButtonLooks.GetValueOrDefault("p:"+g.BarId)), b.Pins, b.FolderIconSize, b.ProgramIconSize, b.ShowLabels, l.ShortcutArrows, l.Tips,l.Menu.Locked,l.Menu.Commands, l.Menu.RichTips, l.Menu.TipDelay },
             _ => null
         };
         return JsonSerializer.Serialize(new { data, o.Values, skin=o.Skin==null ? null : StyleKey(o.Skin) });
@@ -67,14 +69,14 @@ sealed partial class Strip : IDisposable
     public void Update(Layout next)
     {
         // Buttons retain their original records in their click handlers.
-        if (next != l)
+        if (next != l && !preview)
         {
             if (JsonSerializer.Serialize(b.Groups)==JsonSerializer.Serialize(next.Bar.Groups)) next.Bar.Groups=b.Groups;
             if (JsonSerializer.Serialize(b.Pins)==JsonSerializer.Serialize(next.Bar.Pins)) next.Bar.Pins=b.Pins;
         }
         l=next;
         var style=StyleKey(null);
-        var menuStyle=JsonSerializer.Serialize(new { style,l.Menu,l.Highlight,l.WrapLabels,l.MenuSize,l.MenuFont,l.MenuPoints,l.CaptionPoints,l.CaptionFont,l.MenuCaptions,b.SkinMenu });
+        var menuStyle=JsonSerializer.Serialize(new { Program.Editing,main=l.ButtonLooks.GetValueOrDefault("main"),style,l.Menu,l.Highlight,l.WrapLabels,l.MenuSize,l.MenuFont,l.MenuPoints,l.CaptionPoints,l.CaptionFont,l.MenuCaptions,b.SkinMenu });
         bool restyle=menuStyle!=lastMenuStyle;
         lastMenuStyle=menuStyle;
         if (appearance.Length!=0 && appearance!=style)
@@ -93,10 +95,18 @@ sealed partial class Strip : IDisposable
         settings.HorizontalAlignment=side?HorizontalAlignment.Center:HorizontalAlignment.Stretch;
         View.MaxWidth=side?Math.Clamp(l.SideWidth,120,420):double.PositiveInfinity;
         Row.Margin=side ? new Thickness(6,10,6,10) : Insets(l);
-        Row.HorizontalAlignment=side?HorizontalAlignment.Center:HorizontalAlignment.Stretch;
+        Row.HorizontalAlignment=side?HorizontalAlignment.Center:HorizontalAlignment.Left;
         Row.VerticalAlignment=VerticalAlignment.Center;
         ToolTipService.SetIsEnabled(View,l.Tips);
-        if(restyle) settings.ContextMenu=MainMenu();
+        if(restyle){
+        settings.Tag="main";
+        settings.ClearValue(Control.BackgroundProperty);settings.ClearValue(Control.ForegroundProperty);
+        settings.ClearValue(Control.FontFamilyProperty);settings.ClearValue(Control.FontStyleProperty);settings.ClearValue(Control.FontWeightProperty);settings.FontSize=19;
+        settings.Content=Program.Editing?"✓":"☰";
+        settings.ToolTip=Program.Editing?T("Zapisz układ · PPM, aby anulować","Save layout · right-click to cancel"):Get("Ustawienia");
+        settings.ContextMenu=MainMenu();
+        if(!Program.Editing)PersonalButton(settings,new(){Name=Get("Ustawienia"),Size=19},"☰");
+        }
         if(restyle) View.ContextMenu=MainMenu();
         var existing=Cells().ToLookup(c=>((string)c.Tag).Split(':')[0]);
         var desired=new List<StackPanel>();
@@ -118,7 +128,11 @@ sealed partial class Strip : IDisposable
                 continue;
             }
             signatures[id]=keyNow;
-            if(id!="NetSpeedTray" || side) Stop(id);
+            if(id=="NetSpeedTray"){
+                var values=JsonSerializer.Serialize(o.Values);
+                if(values!=nstOptions)Stop(id);
+                nstOptions=values;
+            }else Stop(id);
             var section = new StackPanel { Orientation = Row.Orientation, VerticalAlignment = VerticalAlignment.Center };
             if (id == "Miejsca")
             {
@@ -127,8 +141,15 @@ sealed partial class Strip : IDisposable
                 ApplyTypeface(places,l.PlacesFont);
                 var actions = Menu();
                 Add(actions, UiText.Get("Edytuj „Miejsca”…"), () => Program.Edit(l, 4, -2));
-                places.ContextMenu = actions;
+                places.ContextMenu = actions;places.Tag="places";
+                PersonalButton(places,new(){Name=name,Label=l.PlacesLabel,Image=l.PlacesIcon,Font=l.PlacesFont,Size=b.FolderIconSize});
                 places.Click += (_, _) => Show(places, Places()); section.Children.Add(places);
+            }
+            else if(id is WindowsId or ToolsId)
+            {
+                var tool=new Button{Content=id==WindowsId?"▣":"⚒",ToolTip=id==WindowsId?T("Otwarte okna","Open windows"):T("Narzędzia Windows","Windows tools"),FontSize=22,MinWidth=36};
+                BindDesktopButton(tool,id);
+                section.Children.Add(tool);
             }
             else if (Program.Types.ContainsKey(id))
             {
@@ -145,6 +166,7 @@ sealed partial class Strip : IDisposable
                     {
                     var plugin = Program.Plugin(id);
                     element = plugin.Create(new Context(b, o, preview || (Program.Testing && id=="NetSpeedTray"), x => Open(x), Program.Notify, new Launcher(Row.Orientation, GroupButton, PinButton)));
+                    if(id=="Dyski" && !preview)BindDriveMenu(element);
                     if (element.Visibility == Visibility.Collapsed) { plugin.Stop(); continue; }
                     if (element.ContextMenu == null)
                     {
@@ -160,7 +182,7 @@ sealed partial class Strip : IDisposable
                     }
                     else ApplyMenu(element.ContextMenu, null);
                     var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(Math.Clamp(o.Interval, 1, 3600)) };
-                    t.Tick += (_, _) => { try { plugin.Tick(); } catch (Exception e) { t.Stop(); Program.Log(e); element.ToolTip = e.Message; } };
+                    t.Tick += (_, _) => { try { long start=Stopwatch.GetTimestamp(),before=GC.GetAllocatedBytesForCurrentThread(); plugin.Tick(); WidgetStats.Record(id,start,before); } catch (Exception e) { t.Stop(); Program.Log(e); element.ToolTip = e.Message; } };
                     widgets[id]=(plugin,t,element); if (!preview) t.Start();
                     }
                     if (id is "Grupy" or "Skróty" && element is StackPanel items)
@@ -192,6 +214,8 @@ sealed partial class Strip : IDisposable
             section.Tag=id; section.Background=Brushes.Transparent;
             desired.Add(section);
         }
+        foreach(var cell in desired)
+            foreach(var handle in cell.Children.OfType<FrameworkElement>().Where(x=>x.Uid=="edit26").ToList())cell.Children.Remove(handle);
         if(side) foreach(var section in desired)
         {
             if(section.Children.Count==1 && section.Children[0] is FrameworkElement child && child is not System.Windows.Controls.Viewbox && !Equals(section.Tag,"NetSpeedTray"))
@@ -221,6 +245,7 @@ sealed partial class Strip : IDisposable
             cell.Orientation=Row.Orientation;
             if(side) cell.HorizontalAlignment=HorizontalAlignment.Center;
         }
+        foreach(var cell in ordered)EditCell(cell,side);
         ConfigureRules();
         RefreshFloating?.Invoke();
     }
@@ -241,6 +266,8 @@ sealed partial class Strip : IDisposable
         });
         btn.ContextMenu = m;
         HoverGroup(btn,group);
+        btn.Tag=group;
+        PersonalButton(btn,new(){Name=group.Name,Label=group.ShowName,Image=group.IconPng,Font=group.Typeface,Size=group.Size>0?group.Size:b.FolderIconSize,Background=group.Background,Ink=group.Ink});
         return btn;
     }
     Button PinButton(FolderLink link)
@@ -258,10 +285,13 @@ sealed partial class Strip : IDisposable
         
         var actions = Menu(); Add(actions, UiText.Get("Ustawienia skrótów…"), () => Program.Edit(l, 4));
         actions.Opened+=(_,_)=>{
-            while(actions.Items.Count>1)actions.Items.RemoveAt(1);
+            while(actions.Items.Count>2)actions.Items.RemoveAt(2);
             FileActions(actions,link,b.Pins,null);
         };
-        btn.ContextMenu = actions;
+        btn.ContextMenu = actions;btn.Tag=link;
+        PersonalButton(btn,new(){Name=link.Name,Label=link.ViewMode==1 || b.ShowLabels && !link.IconOnly && link.ViewMode!=2,Tip=link.Tip??"",Image=link.IconPng,Font=link.Typeface,Size=link.Size>0?link.Size:dir?b.FolderIconSize:b.ProgramIconSize,Background=link.Background,Ink=link.Ink});
+        if(link.Browse && dir)btn.MouseEnter+=(_,_)=>{if(CanHover(btn))WatchButton(btn);};
+        InstallStatus(btn,link);
         return btn;
     }
     IEnumerable<StackPanel> Cells() => Row.Children.OfType<StackPanel>();
@@ -288,7 +318,7 @@ sealed partial class Strip : IDisposable
         var overlay=new Canvas { IsHitTestVisible=false }; overlay.Children.Add(marker); View.Children.Add(overlay);
         View.PreviewMouseLeftButtonDown += (_,e) =>
         {
-            if(l.Menu.Locked)return;
+            if(l.Menu.Locked || Program.Editing)return;
             start=e.GetPosition(View);
             source=Cells().FirstOrDefault(c=>new Rect(c.RenderSize).Contains(e.GetPosition(c)));
         };
@@ -412,7 +442,7 @@ sealed partial class Strip : IDisposable
     }
     ContextMenu MainMenu()
     {
-        var m = Menu(); WorkspaceCommands(m); Add(m, UiText.Get("Ustawienia…"), () => Program.Edit(l)); Add(m, UiText.Get("Skróty i grupy…"), () => Program.Edit(l, 4));
+        var m = Menu(); EditCommands(m); if(Program.Editing)return m; WorkspaceCommands(m); Add(m, UiText.Get("Ustawienia…"), () => Program.Edit(l)); Add(m, UiText.Get("Skróty i grupy…"), () => Program.Edit(l, 4));
         Add(m, UiText.Get("Wtyczki…"), () => Program.Edit(l, 3)); m.Items.Add(new Separator()); Add(m, UiText.Get("Zamknij pasek"), Program.Quit); return m;
     }
     ContextMenu Places()
@@ -426,7 +456,18 @@ sealed partial class Strip : IDisposable
     }
     internal ContextMenu Group(FolderGroup g)
     {
+        var look=l.ButtonLooks.GetValueOrDefault("g:"+g.BarId);
         var m = Menu(g.Name); Entries(m,g.Folders,g); Search(m,g);
+        if(look!=null){
+            void StyleRows(ItemsControl parent){
+                foreach(var item in parent.Items.OfType<MenuItem>()){
+                    if(look.MenuColor is int color)item.Foreground=Paint(color);
+                    if(look.MenuPoints>0)item.FontSize=Math.Clamp(look.MenuPoints,7,28)*4d/3;
+                    StyleRows(item);
+                }
+            }
+            StyleRows(m);
+        }
         if(!l.Menu.ClickOutside)Add(m,T("Zamknij menu","Close menu"),()=>m.IsOpen=false);
         if (m.Items.Count > 0) return m;
         Add(m, UiText.Get("Edytuj grupę…"), () => Program.Edit(l, 4, b.Groups.IndexOf(g))); return m;
@@ -443,7 +484,7 @@ sealed partial class Strip : IDisposable
         if(source!=null)WireDrag(i,source,link,save,ReadBranch);
         if(link.Children!=null){AttachActions(i,link,source,save);i.Icon=Icon("",true,l.MenuSize,link.IconPng);return;}
         AttachActions(i,link,source,save);
-        bool dir = Directory.Exists(link.Path); i.Icon = Icon(link.Path, dir, Math.Clamp(l.MenuSize, 16, 64), link.IconPng, l.ShortcutArrows);
+        bool dir = Directory.Exists(link.Path); i.Icon = Icon(link.Path, dir, Math.Clamp(l.MenuSize, 16, 64), link.IconPng, l.ShortcutArrows);InstallStatus(i,link);
         if(SystemFolders.ContainsKey(link.Path))
         {
             StyleSubmenu(i,link.Name);i.Items.Add("…");
@@ -488,6 +529,7 @@ sealed partial class Strip : IDisposable
         catch (Exception e) { Add(m, e.Message, () => { }).IsEnabled = false; }
     }
 }
+
 
 
 

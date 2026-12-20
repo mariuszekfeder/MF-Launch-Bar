@@ -1,5 +1,112 @@
 sealed partial class Strip
 {
+    internal void VerifyHoverSwitch(Action<int> wait,Action<bool,string> check)
+    {
+        var root=Path.GetPathRoot(Program.Home)!;
+        var a=new Button{Tag=new DriveSpace(root,123,456)};
+        var b2=new Button{Tag=new DriveSpace(root,234,567)};
+        var group=GroupButton(new FolderGroup("Test hover",[new("item",Program.Home)]));
+        var windows=new Button();BindDesktopButton(windows,WindowsId);
+        var tools=new Button();BindDesktopButton(tools,ToolsId);
+        var plain=new Button{ToolTip="Test"};
+        var row=new StackPanel{Orientation=Orientation.Horizontal};
+        foreach(var button in new[]{a,b2,group,windows,tools,plain}){button.Width=60;row.Children.Add(button);}
+        var savedView=View;
+        View=new Grid();
+        View.Children.Add(row);
+        var host=new Window{Content=View,Width=440,Height=80,ShowActivated=false,ShowInTaskbar=false,Left=350,Top=180};
+        try
+        {
+            host.Show();wait(60);
+            void Hover(Button button,long now)
+            {
+                var hit=ButtonUnderPointer(button.TranslatePoint(new Point(20,15),View));
+                if(hit!=button)throw new Exception("Nie rozpoznano przycisku na pasku");
+                ChangeHover(hit,true,now);ChangeHover(hit,true,now+3100);
+                switchTimer.Stop();wait(100);
+            }
+            Hover(a,100);
+            check(autoMenu?.IsOpen==true && autoMenu.PlacementTarget==a,"Najazd na pierwszy dysk");
+            var first=autoMenu!;
+            ChangeHover(b2,true,3300);
+            ChangeHover(null,true,3360);
+            check(first.IsOpen,"Krótkie przejście przez inny przycisk");
+            Hover(b2,3400);
+            check(!first.IsOpen && autoMenu?.IsOpen==true && autoMenu.PlacementTarget==b2,"Zmiana dysku bez kliknięcia");
+            int firstClicks=0,secondClicks=0;
+            a.Click+=(_,_)=>firstClicks++;
+            b2.Click+=(_,_)=>secondClicks++;
+            Point Hit(Button button)=>button.TranslatePoint(new Point(20,15),View);
+            var activeDriveMenu=autoMenu!;
+            check(!ForwardDriveClick(activeDriveMenu,Hit(plain)) && activeDriveMenu.IsOpen,"Zwykły przycisk nie uruchamia dysku");
+            check(ForwardDriveClick(activeDriveMenu,Hit(b2)),"Kliknięcie dysku przy otwartym menu");
+            wait(70);
+            check(!activeDriveMenu.IsOpen && secondClicks==1 && firstClicks==0,"Jedno otwarcie i zamknięcie menu dysku");
+            Hover(b2,3500);
+            check(ForwardDriveClick(autoMenu!,Hit(a)),"Kliknięcie sąsiedniego dysku przed zmianą menu");
+            wait(70);
+            check(firstClicks==1 && secondClicks==1 && autoMenu==null,"Otwarcie tylko dysku pod kursorem");
+            Hover(b2,3550);
+            Hover(group,6600);
+            check(autoMenu?.IsOpen==true && autoMenu.PlacementTarget==group,"Przejście z dysku na grupę");
+            Hover(windows,9900);
+            check(autoMenu?.IsOpen==true && autoMenu.PlacementTarget==windows,"Przejście na listę okien");
+            Hover(tools,13100);
+            check(autoMenu?.IsOpen==true && autoMenu.PlacementTarget==tools && autoMenu.Items[^1] is MenuItem {Header:"Ustawienia Windows"},"Najazd na narzędzia i Ustawienia Windows");
+            var before=l.Menu.ClickOutside;l.Menu.ClickOutside=false;
+            var open=autoMenu!;
+            var pin=(MenuItem)open.Items[0];pin.IsChecked=true;pin.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent,pin));
+            ChangeHover(null,false,17000);ChangeHover(null,false,25000);
+            check(open.IsOpen,"Pinezka utrzymuje menu");
+            pin.IsChecked=false;pin.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent,pin));
+            ChangeHover(null,false,26000);ChangeHover(null,false,26100);
+            check(open.IsOpen,"Opóźnienie zamykania");
+            ChangeHover(null,false,32000);
+            check(!open.IsOpen && autoMenu==null,"Odejście od menu bez kliknięcia");
+            l.Menu.ClickOutside=before;
+            check(IconGallery.Resource(Path.Combine(Environment.SystemDirectory,"shell32.dll"),0)?.Length>0,"Biblioteka ikon DLL");
+            var checkLayout=Profile.Clone(l);
+            checkLayout.ButtonLooks[ToolsId]=new(){Name="Custom",Label=true,Size=44,Tip="Tip",Hover=2};
+            using(var example=new Strip(checkLayout,true,true)){
+                var button=new Button();example.BindDesktopButton(button,ToolsId);
+                check(button.Content is StackPanel panel && panel.Children.Count==2 && (string)button.ToolTip=="Tip" && !example.CanHover(button),"Ikona, nazwa, podpowiedź i wyłączenie najazdu");
+                check(Profile.Parse(JsonSerializer.Serialize(new Profile{Bars=[checkLayout]})).Bars[0].ButtonLooks[ToolsId].Size==44,"Zapis i odczyt właściwości przycisku");
+            }
+            Hover(tools,33000);
+            Hover(plain,37000);
+            check(autoMenu==null && !Busy && plain.ToolTip is string,"Zwolnienie menu nad zwykłym skrótem");
+            var list=Menu("Test");
+            var node=Sub(list,"Test");
+            AttachWindowPreview(node,new WindowInteropHelper(host).Handle);
+            for(int i=0;i<30;i++)Add(node,"Test "+i,()=>{});
+            Show(windows,list);wait(120);
+            try
+            {
+                node.IsSubmenuOpen=true;wait(180);
+                var pane=(Border)node.Template.FindName("PreviewSlot",node);
+                var dock=(DockPanel)VisualTreeHelper.GetParent(pane);
+                var commands=(ScrollViewer)dock.Children[1];
+                bool Separate()=>pane.ActualHeight>0 && pane.TranslatePoint(new Point(0,pane.ActualHeight),dock).Y<=commands.TranslatePoint(new Point(),dock).Y;
+                check(Separate(),"Osobny obszar miniatury nad poleceniami");
+                commands.ScrollToBottom();wait(100);
+                check(commands.VerticalOffset>0 && Separate(),"Miniatura nad przewiniętą listą poleceń");
+            }
+            finally{list.IsOpen=false;wait(80);}
+            var pos=l.Desktop.Position;
+            try{
+                foreach(var dock in new[]{1,2,3}){
+                    l.Desktop.Position=dock;
+                    var popup=Menu("Test");var target=Sub(popup,"Window");Add(target,"Command",()=>{});
+                    AttachWindowPreview(target,new WindowInteropHelper(host).Handle);
+                    Show(windows,popup);wait(90);target.IsSubmenuOpen=true;wait(140);
+                    var slot=(Border)target.Template.FindName("PreviewSlot",target);
+                    check(dock==3?slot.Visibility==Visibility.Collapsed:slot.IsVisible && DockPanel.GetDock(slot)==(dock==1?Dock.Left:Dock.Right),"Położenie miniatury "+dock);
+                    popup.IsOpen=false;wait(60);
+                }
+            }finally{l.Desktop.Position=pos;}
+        }
+        finally{StopWatching();host.Close();View=savedView;}
+    }
     internal void CheckDragHover(FolderGroup group,Action<UIElement> over,Action<int> wait,Action<bool,string> check)
     {
         var button=GroupButton(group);
@@ -38,17 +145,70 @@ static class Tests
         string report = Path.Combine(output, "test.txt");
         void Check(bool ok, string msg) { if (!ok) throw new Exception(msg); File.AppendAllText(report, msg + " OK\n"); }
         File.WriteAllText(report, "");
+        {
+            var dll=Path.Combine(Environment.SystemDirectory,"shell32.dll");
+            var one=IconGallery.Resource(dll,0)!;
+            var two=IconGallery.Resource(dll,3)!;
+            var demo=new Profile();
+            demo.Bars[0].Bar.Groups=[new("Test",[new("Lista",""){Children=[new("Głośnik","",IconPng:one)]}])];
+            var unchanged=JsonSerializer.Serialize(demo);
+            MyIcons.Migrate(demo);
+            var firstIcon=Path.Combine(MyIcons.Folder,"Głośnik.png");
+            Check(File.Exists(firstIcon) && JsonSerializer.Serialize(demo)==unchanged,"Migracja z podmenu bez zmiany profilu");
+            Check(MyIcons.Store("Kopia.ico",one)==firstIcon,"Usuwanie duplikatów ikon");
+            var second=MyIcons.Store("Głośnik.ico",two);
+            Check(Path.GetFileName(second)=="Głośnik (2).png" && MyIcons.CanRemove(firstIcon,one) && !MyIcons.CanRemove(firstIcon,two),"Kolizja nazw i ochrona plików");
+            var moved=Path.Combine(Program.Home,"outside.png");
+            File.Move(firstIcon,moved);MyIcons.Migrate(demo);
+            Check(!File.Exists(firstIcon) && !MyIcons.CanRemove(moved,one) && JsonSerializer.Serialize(demo)==unchanged,"Usunięcie z biblioteki bez utraty przypisania");
+            File.Copy(moved,Path.Combine(MyIcons.Folder,"manual.png"));
+            Check(MyIcons.Files(MyIcons.Folder).Count()==2 && Path.GetFileName(MyIcons.Store("other",one))=="manual.png","Ręcznie dodana ikona");
+        }
+        {
+            var auditroot=Directory.CreateDirectory(Path.Combine(Program.Home,"Test konserwacji")).FullName;
+            var auditnested=Directory.CreateDirectory(Path.Combine(auditroot,"Radio")).FullName;
+            var stationPath=Path.Combine(auditnested,"Station.url");
+            File.WriteAllText(stationPath,"[InternetShortcut]\r\nURL=https://example.com");
+            File.WriteAllText(Path.Combine(auditroot,"tlbdata.xml"),"<folder/>");
+            var auditsample=new Settings{Groups=[new("Group",[new("Music",auditroot,true,Tlb:true)])],Pins=[]};
+            var scan=ShortcutScan.Run(auditsample,true);
+            Check(scan.Entries.Count==1 && scan.Entries.Single().Item.Name=="Station" &&
+                auditsample.Groups[0].Folders[0].Children==null && ShortcutScan.Run(auditsample,false).Entries.Count==0,"Odczyt podmenu TLB bez modyfikacji");
+            scan.Entries.Single().Change(null);
+            Check(ShortcutScan.Run(auditsample,true).Entries.Count==0 && File.Exists(stationPath),"Odpięcie tylko w profilu, zagnieżdżona lista ma pierwszeństwo");
+            auditsample.Pins.AddRange([new("A",stationPath),new("B",stationPath),new("C",stationPath+".missing")]);
+            var checkedItems=ShortcutScan.Run(auditsample,true).Entries;
+            Check(checkedItems.Select(e=>e.State).SequenceEqual(new[]{Health.Available,Health.Duplicate,Health.Broken}),"Dostępny, duplikat i uszkodzony");
+            checkedItems.Last().Change(Editor.ReplaceFile(checkedItems.Last().Item,stationPath));
+            Check(ShortcutScan.Run(auditsample,true).Entries.All(e=>e.State!=Health.Broken),"Naprawa niedziałającej pozycji");
+            Check(Updates.Parse("""{"tag_name":"v2.5","draft":false,"prerelease":false}""")<Updates.Installed &&
+                Updates.Parse("""{"tag_name":"v2.7","draft":false,"prerelease":false}""")>Updates.Installed &&
+                Updates.Options.Days==0,"Porównanie wersji i domyślny tryb ręczny");
+        }
         if(Environment.GetEnvironmentVariable("MFLB_PROFILE_CHECK") is string testProfile)
         {
             var real=Profile.Read(testProfile);
-            var cloned=Profile.Parse(JsonSerializer.Serialize(real));
+            var cloned=Independent.Migrate(real);
+            Check(cloned.Bars.SelectMany(x=>x.Bar.Groups).SelectMany(g=>Strip.Branches(g.Name,g.Folders)).SelectMany(x=>x.Item2).All(x=>!x.Tlb),"Niezależna migracja wszystkich podmenu");
+            foreach(var pair in real.Bars.Zip(cloned.Bars))
+            {
+                var oldItems=ShortcutScan.Run(pair.First.Bar,true).Entries;
+                var newItems=ShortcutScan.Run(pair.Second.Bar,true).Entries;
+                Check(oldItems.Count==newItems.Count && oldItems.Zip(newItems).All(x=>x.First.Target==x.Second.Target && x.First.Item.Arguments==x.Second.Item.Arguments && x.First.Item.Name==x.Second.Item.Name),"Cele, argumenty i kolejność po migracji");
+            }
             foreach(var layout in cloned.Bars)
             {
                 Program.Init(layout);
+                var audit=ShortcutScan.Run(layout.Bar,true);
+                foreach(var section in audit.Entries.GroupBy(e=>e.Section))
+                    File.AppendAllText(report,section.Key+" = "+section.Count()+"\n");
+                File.AppendAllText(report,"Sum = "+audit.Entries.Count+", skipped = "+audit.Warnings.Count+"\n");
+                foreach(var entry in audit.Entries.Where(x=>x.State!=Health.Available))
+                    File.AppendAllText(report,entry.Item.Name+" · "+entry.State+"\n");
                 using var renderer=new Strip(layout,true);
                 foreach(var group in layout.Bar.Groups)renderer.Group(group);
             }
-            Check(real.Bars.Count==cloned.Bars.Count && real.Bars.SelectMany(x=>x.Bar.Groups).Count()==cloned.Bars.SelectMany(x=>x.Bar.Groups).Count(),"Profil użytkownika 2.4.2");
+            Check(real.Bars.Count==cloned.Bars.Count && real.Bars.SelectMany(x=>x.Bar.Groups).Count()==cloned.Bars.SelectMany(x=>x.Bar.Groups).Count(),"Profil użytkownika");
         }
         var languageProfile = Profile.Parse("""{"Bars":[{"Name":"Mój pasek"}]}""");
         Check(languageProfile.InterfaceLanguage == null && languageProfile.Bars[0].Name == "Mój pasek",
@@ -77,10 +237,25 @@ static class Tests
         Check(polishEditor.Heading.Text == "Ogólne" && polishEditor.Title == "MF Launch Bar · Ustawienia",
             "Polskie ustawienia");
         polishEditor.Close();
-        Check(Program.Types.Count >= 13 && Program.Types.ContainsKey("NetSpeedTray"), "Wtyczki");
+        Check(LocalPrograms.ArchitectureName==(IntPtr.Size==4?"x86":"x64"),"Proces "+LocalPrograms.ArchitectureName);
+        var imagePath=LocalPrograms.ImagePath(Environment.ProcessId);
+        Check(string.Equals(imagePath,Environment.ProcessPath,StringComparison.OrdinalIgnoreCase),"Ścieżka procesu "+LocalPrograms.ArchitectureName);
+        const string release="""{"assets":[{"name":"MF-Launch-Bar-2.7-Lite-win-x86.zip"},{"name":"MF-Launch-Bar-2.7-Lite-win-x64.zip"}]}""";
+        foreach(var arch in new[]{"x64","x86"})
+            Check(Updates.Package(release,new Version(2,7),arch)?.EndsWith("win-"+arch+".zip")==true &&
+                Updates.Package(release,new Version(2,8),arch)==null,"Aktualizacja "+arch);
+        Check(Program.IncompatibleWidgets.Count==0 && Program.Types.Count >= 13 && Program.Types.ContainsKey("NetSpeedTray"), "Wtyczki");
         using(var icon=Program.TrayIcon())
-        using(var embedded=System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!))
+        if(string.Equals(Path.GetFileName(Environment.ProcessPath),"dotnet.exe",StringComparison.OrdinalIgnoreCase))
+        {
+            var product=Attribute.GetCustomAttribute(typeof(Program).Assembly,typeof(System.Reflection.AssemblyProductAttribute)) as System.Reflection.AssemblyProductAttribute;
+            Check(icon.Width>0 && product?.Product=="MF Launch Bar","MF Launch Bar · nazwa DLL i ikona zasobnika");
+        }
+        else
+        {
+            using var embedded=System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!);
             Check(icon.Width>0 && embedded!=null && FileVersionInfo.GetVersionInfo(Environment.ProcessPath!).ProductName=="MF Launch Bar","MF Launch Bar · ikona EXE i zasobnika");
+        }
         var fixture = Directory.CreateDirectory(Path.Combine(Program.Home, "Test TLB")).FullName;
         Directory.CreateDirectory(Path.Combine(fixture, "Radio"));
         dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")!)!;
@@ -119,6 +294,28 @@ static class Tests
         Check(Directory.GetFiles(Profile.BackupDir,"*.json").Length==1,"Wyłączenie kopii automatycznych");
         Program.Current.AutoBackup=true;
         File.WriteAllText(Path.Combine(fixture,"Radio","Stacja.lnk"),"test");
+        {
+            var converted=Independent.Migrate(new Profile{Bars=[sample]});
+            var groupCopy=converted.Bars[0].Bar.Groups[0];
+            var song=groupCopy.Folders[1];
+            Check(song.Path!=imported.Folders[1].Path && Strip.TargetPath(song.Path,out var args26)==Environment.ProcessPath && args26=="--test-link","Zachowanie parametrów LNK po skopiowaniu");
+            Check(groupCopy.Folders[0].Children?.Count==1 && File.Exists(groupCopy.Folders[0].Children![0].Path),"Własna kopia podmenu TLB");
+            var childList=groupCopy.Folders[0].Children!;
+            Check(!Editor.MoveEntry(groupCopy.Folders,groupCopy.Folders[0],childList,0,false),"Blokada przenoszenia do własnego podmenu");
+            Check(Editor.MoveEntry(groupCopy.Folders,song,childList,0,false) && childList[0]==song && groupCopy.Folders.Count==1,"Przeniesienie do podmenu");
+            Check(Editor.MoveEntry(childList,song,groupCopy.Folders,0,true) && groupCopy.Folders[0].BarId!=song.BarId,"Kopia Ctrl z nowym identyfikatorem");
+            var from=converted.Bars[0];Program.Init(from);
+            var to=new Layout();Program.Init(to);
+            to.Opt("WindowsList").Enabled=to.Opt("WindowsTools").Enabled=true;
+            using var oneStrip=new Strip(from,true);
+            using var another=new Strip(to,true);
+            Check(another.Row.Children.OfType<StackPanel>().Count(c=>c.Tag is "WindowsTools" or "WindowsList")==2,"Opcjonalne narzędzia i okna");
+            Check(another.ToolsMenu().Items.Count==Strip.Tools.Length && another.WindowsMenu().Items.Count>0,"Menu narzędzi i lista okien bez zmiany ich stanu");
+            Check(another.TransferCell(oneStrip,"Grupy:"+groupCopy.BarId,null) && to.Bar.Groups.Single()==groupCopy,"Przenoszenie grupy między paskami");
+            to.Menu.Locked=true;
+            Check(!oneStrip.TransferCell(another,"Grupy:"+groupCopy.BarId,null),"Blokada przesuwania");
+            Check(another.DriveMenu(new DriveSpace(Path.GetPathRoot(Program.Home)!,512,1024)).Items.Count>=9,"Aktywne menu dysku");
+        }
         var archive=Path.Combine(Program.Home,"test.zip");
         var exported=ProfileZip.Save(new Profile { Bars=[sample] },archive);
         var links=ProfileZip.Read(archive).Bars.Single().Bar.Groups.Single().Folders;
@@ -325,6 +522,38 @@ static class Tests
             }
         }
         Program.Current=savedProfile;
+        foreach(int edgeId in new[]{1,0}){
+            bool side=edgeId==0;
+            var testLayout=new Layout{Edge=edgeId,Order=["Miejsca","WindowsTools"]};
+            testLayout.Opt("Miejsca").Enabled=true;
+            testLayout.Opt("WindowsTools").Enabled=false;
+            testLayout.Bar.AutoHide=false;
+            testLayout.Bar.ReserveSpace=false;
+            var bar=new BarWindow(testLayout,false);
+            double Length()=>side?bar.ActualHeight:bar.ActualWidth;
+            try{
+                bar.Show();Wait(180);
+                double baseline=Length();
+                for(int pass=0;pass<3;pass++){
+                    var expanded=Profile.Clone(testLayout);
+                    expanded.Opt("WindowsTools").Enabled=true;
+                    bar.Update(expanded,false);Wait(135);
+                    double expandedLength=Length();
+                    Check(expandedLength>baseline+16,$"Powiększenie po włączeniu narzędzi {edgeId}/{pass}");
+                    bar.Update(Profile.Clone(testLayout),false);Wait(135);
+                    Check(Math.Abs(Length()-baseline)<=1,$"Powrót po wyłączeniu narzędzi {edgeId}/{pass} ({baseline} → {expandedLength} → {Length()})");
+                }
+                var panel=(StackPanel)((Grid)bar.Content).Children.OfType<ScrollViewer>().Single().Content;
+                var extra=new Border{Width=62,Height=62};
+                panel.Children.Add(extra);Wait(140);
+                Check(Length()>baseline+40,"Wzrost zawartości wtyczki "+edgeId);
+                extra.Visibility=Visibility.Collapsed;Wait(140);
+                Check(Math.Abs(Length()-baseline)<=1,"Zmniejszenie zawartości wtyczki "+edgeId);
+                if(side)testLayout.SideLength=420;else testLayout.MinLength=420;
+                bar.Update(Profile.Clone(testLayout),false);Wait(140);
+                Check(Math.Abs(Length()-420)<=1,"Zachowanie minimum "+edgeId);
+            }finally{bar.Close();}
+        }
         var wide=new Layout { MinLength=620, Order=["Miejsca"] };
         var sized=new BarWindow(wide,false);
         sized.Show(); Wait(350);
@@ -358,7 +587,7 @@ static class Tests
                 target.RaiseEvent(args);
                 return args;
             }
-            model.CheckDragHover(group,target=>SendFile(target,UIElement.DragOverEvent),Wait,Check);
+            model.VerifyHoverSwitch(Wait,Check); model.CheckDragHover(group,target=>SendFile(target,UIElement.DragOverEvent),Wait,Check);
             var dropMenu=model.Group(group);
             var dropRadio=(MenuItem)dropMenu.Items[0];
             Check(SendFile(dropRadio,UIElement.DragOverEvent).Effects==DragDropEffects.Link,"Przeciąganie z pulpitu bez przenoszenia pliku");
@@ -527,7 +756,7 @@ static class Tests
             if (i == 0 || i == 3 || i == 2 || i == 7) Render((FrameworkElement)editor.Content, "opcje" + i);
         }
         Check(editor.Body.Children.OfType<CheckBox>().Any(c=>c.Content.ToString()!.Contains("po zalogowaniu")),"Opcja autostartu");
-        for(int page=9;page<editor.Nav.Items.Count;page++){editor.Navigate(page);Wait(60);Check(editor.Body.Children.Count>0,"Ustawienia "+editor.Heading.Text);}
+        for(int page=9;page<editor.Nav.Items.Count;page++){editor.Navigate(page);Wait(page==11?350:60);if(page==11)Check(editor.Body.Children.OfType<ComboBox>().Any() || editor.Body.Children.OfType<WrapPanel>().Any(w=>w.Children.OfType<ComboBox>().Any()),"Filtr konserwacji");Check(editor.Body.Children.Count>0,"Ustawienia "+editor.Heading.Text);}
         editor.Navigate(1); Wait(330);
         var handleRow=editor.Body.Children.OfType<DockPanel>().SelectMany(d=>d.Children.OfType<DockPanel>())
             .Single(d=>d.Children.OfType<Border>().Any(b=>b.Child is Border));
@@ -575,10 +804,18 @@ static class Tests
         Program.Current.Save(Program.FileName);
         Program.Undo();
         Check(Profile.Read(Program.FileName).Bars[0].Bar.Groups.Single().Folders[0].Children!.Count==1,"Cofnięcie usunięcia grupy z podmenu");
+        Program.BeginLayout();
+        var oldLength26=Program.Current.Bars[0].MinLength;
+        Program.Current.Bars[0].MinLength=344;
+        Program.EndLayout(false);
+        Check(Program.Current.Bars[0].MinLength==oldLength26 && !Program.Editing,"Anulowanie edycji na pasku");
         Check(!File.Exists(Path.Combine(Program.Home, "Logi", "pasek.log")), "Brak wyjątków");
         return 0;
     }
 }
+
+
+
 
 
 

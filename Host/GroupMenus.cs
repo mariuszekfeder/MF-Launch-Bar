@@ -170,7 +170,11 @@ sealed partial class Strip
             start=null;
             string key="MF."+Guid.NewGuid().ToString("N");
             drag=(list,link,key,save);
-            try{DragDrop.DoDragDrop(item,new DataObject(key,key),DragDropEffects.Move|DragDropEffects.Copy);}
+            try{
+                // Release menu capture so that WPF can route the drag to a different group.
+                if(Mouse.Captured!=null)Mouse.Capture(null);
+                DragDrop.DoDragDrop(item,new DataObject(key,key),DragDropEffects.Move|DragDropEffects.Copy);
+            }
             finally{drag=null;}
         };
         AcceptDrag(item,()=>{

@@ -3,7 +3,18 @@ using System.Text.RegularExpressions;
 
 public class MenuPreferences
 {
+    public int LeaveMs {get;set;}=500;
+    public int SwitchMs {get;set;}=150;
+    public int GraceMs {get;set;}=700;
     public bool Locked {get;set;}
+    public bool GroupHover {get;set;}=true;
+    public int HoverMs {get;set;}=600;
+    public bool DriveMenu {get;set;}=true;
+    public bool DriveHover {get;set;}=true;
+    public List<string> HiddenTools {get;set;}=[];
+    public List<string> Favorites {get;set;}=[];
+    public Dictionary<string,int> Widths {get;set;}=[];
+    public Dictionary<string,int> Gaps {get;set;}=[];
     public int OpenDelay {get;set;}=300;
     public int Gap {get;set;}=-2;
     public int Spacing {get;set;}=6;
@@ -96,7 +107,7 @@ sealed partial class Strip
         Safe(()=>{
             switch(action)
             {
-                case 1: Launch(link);break;
+                case 1: if(!SwitchExisting(link))Launch(link);break;
                 case 2: Launch(link,true);break;
                 case 3: Locate(link.Path);break;
                 case 4:

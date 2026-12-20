@@ -133,7 +133,7 @@ public sealed class Dyski : IWidget
         track.SizeChanged += (_, _) => Scale();
         return d =>
         {
-            root = d.Root; b.ToolTip = d.Details;
+            root = d.Root; b.Tag=d; b.ToolTip = d.Details;
             letter.Text = d.Root[..1];
             caption.Text = o.Caption(d, separateLetter: true) + rateText;
             caption.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));

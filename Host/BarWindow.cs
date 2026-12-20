@@ -129,14 +129,15 @@ sealed class BarWindow : Window
         grip.PreviewMouseLeftButtonDown+=(_,e)=>{if(l.Menu.Locked || Access.Locked && !Access.Check())e.Handled=true;};
         grip.DragStarted+=(_,_)=>{ start=Axis(); initial=vertical ? ActualHeight : ActualWidth; };
         grip.DragDelta+=(_,_)=>{
+            if(l.Menu.Locked)return;
             double move=(Axis()-start)*(end?1:-1)*(l.Bar.Alignment==1?2:1)*96/Math.Max(96u,GetDpiForWindow(hwnd));
             var bounds=Monitor().Bounds;
             int limit=(int)((vertical?bounds.Height:bounds.Width)*96d/GetDpiForWindow(hwnd));
             LengthSetting=Math.Clamp((int)Math.Round(initial+move),0,limit);
             Queue();
         };
-        grip.DragCompleted+=(_,_)=>Program.Current.Save(Program.FileName);
-        grip.PreviewMouseDoubleClick+=(_,e)=>{e.Handled=true; if(l.Menu.Locked)return; LengthSetting=0; Queue(); Program.Current.Save(Program.FileName);};
+        grip.DragCompleted+=(_,_)=>Program.SaveLayout();
+        grip.PreviewMouseDoubleClick+=(_,e)=>{e.Handled=true; if(l.Menu.Locked)return; LengthSetting=0; Queue(); Program.SaveLayout();};
         strip.View.Children.Add(grip);
     }
     void Place()
@@ -144,9 +145,12 @@ sealed class BarWindow : Window
         var scr = Monitor();
         var area = scr.WorkingArea;
         double scale = Math.Max(1, GetDpiForWindow(hwnd) / 96d);
-        strip.View.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        var size = strip.View.DesiredSize;
+        // Measure the content, independent of the previous window and scroll viewport.
+        // DesiredSize already includes the skin margins. Keep the side width constraint.
         bool vertical = l.Edge % 2 == 0;
+        strip.Row.Measure(new Size(vertical ? Math.Clamp(l.SideWidth,120,420) : double.PositiveInfinity,
+                                   double.PositiveInfinity));
+        var size = strip.Row.DesiredSize;
         double length=Math.Clamp(LengthSetting,0,16384);
         if(vertical) { size.Height=Math.Max(length,size.Height); size.Width=Math.Clamp(l.SideWidth,120,420); }
         else size.Width=Math.Max(length,size.Width);

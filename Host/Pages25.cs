@@ -57,6 +57,11 @@ public partial class Editor
     }
     void MousePage()
     {
+        Toggle(T("Otwieraj grupy, okna i narzędzia po najechaniu","Open groups, windows and tools on hover"),l.Menu.GroupHover,v=>l.Menu.GroupHover=v);
+        Range(T("Najazd na grupę lub dysk (ms)","Group or drive hover (ms)"),l.Menu.HoverMs,150,3000,n=>l.Menu.HoverMs=n);
+        Range(T("Zmiana przycisku (ms)","Switch button (ms)"),l.Menu.SwitchMs,50,3000,n=>l.Menu.SwitchMs=n);
+        Range(T("Zamknij po odejściu (0 = nigdy)","Close on leave (0 = never)"),l.Menu.LeaveMs,0,5000,n=>l.Menu.LeaveMs=n);
+        Range(T("Ochrona podmenu (ms)","Submenu grace (ms)"),l.Menu.GraceMs,0,3000,n=>l.Menu.GraceMs=n);
         Toggle(T("Zablokuj układ paska i menu","Lock toolbar and menu layout"),l.Menu.Locked,v=>l.Menu.Locked=v);
         Range(Get("Rozwijanie przy przeciąganiu (ms)"),l.MenuHoverDelay,100,1800,n=>l.MenuHoverDelay=n);
         Hint(T("Przeciągnij, aby przenieść pozycję. Przytrzymaj Ctrl podczas przeciągania, aby ją skopiować. Akcje przycisków myszy znajdziesz we właściwościach skrótu.",
@@ -86,44 +91,5 @@ public partial class Editor
             var d=new Microsoft.Win32.OpenFolderDialog();
             if(d.ShowDialog(this)==true)Insert(Strip.NewLink(d.FolderName));
         }));
-    }
-    void Maintenance()
-    {
-        Hint(T("Sprawdzanie obejmuje zapisane skróty bieżącego paska. Zaznacz pozycje do odpięcia i zatwierdź zmiany przyciskiem Zastosuj.",
-            "Checks saved shortcuts on this toolbar. Select entries to unpin, then click Apply to save changes."));
-        var selected=new List<(List<FolderLink> list,FolderLink item)>();
-        Actions(Btn(T("Sprawdź ponownie","Rescan"),()=>Page()),
-            Btn(T("Odepnij zaznaczone","Unpin selected"),()=>{
-                if(selected.Count==0 || !Confirm(T("Odpiąć zaznaczone skróty?","Unpin selected shortcuts?")))return;
-                foreach(var (list,item) in selected)list.Remove(item);
-                RefreshPage();
-            }));
-        var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var sections=b.Groups.SelectMany(x=>Strip.Branches(x.Name,x.Folders)).Prepend((Get("Przypięte skróty"),b.Pins));
-        foreach(var (name,list) in sections)
-        {
-            TitleRow(name);
-            foreach(var item in list.Where(x=>x.Children==null&&!x.Divider))
-            {
-                string path=Strip.TargetPath(item.Path,out var args);
-                bool special=Strip.Web(path)||Strip.SystemFolders.ContainsKey(path);
-                bool exists=special || File.Exists(path)||Directory.Exists(path);
-                bool offline=!exists && !Directory.Exists(Path.GetPathRoot(path));
-                bool duplicate=!seen.Add(path+"\n"+(string.IsNullOrWhiteSpace(item.Arguments)?args:item.Arguments)+"\n"+item.WorkingFolder+"\n"+item.Elevated);
-                string status=offline?T("Niedostępny","Offline"):!exists?T("Uszkodzony","Broken"):
-                    duplicate?T("Duplikat","Duplicate"):special?T("Odnośnik","Link"):T("Dostępny","Available");
-                var check=new CheckBox{Content=item.Name+"  ·  "+status,ToolTip=path,Margin=new Thickness(3,8,7,5),
-                    Foreground=Paint(offline?0x966000:!exists?0xAC2424:duplicate?0x1555A0:0x007568)};
-                check.Click+=(_,_)=>{if(check.IsChecked==true)selected.Add((list,item));else selected.Remove((list,item));};
-                void Replace(string? replacement)
-                {
-                    if(replacement==null)return;
-                    list[list.IndexOf(item)]=ReplaceFile(item,replacement);
-                    RefreshPage();
-                }
-                Actions(check,Btn(Get("Wskaż inny plik…"),()=>Replace(PickReplacement())),
-                    Btn(T("Szukaj w menu Start…","Find in Start…"),()=>Replace(SelectProgram(item.Name))));
-            }
-        }
     }
 }
